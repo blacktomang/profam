@@ -1,0 +1,29 @@
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Dependencies and build output
+node_modules/
+.pnpm-store/
+dist/
+.output/
+.tanstack/
+*.tsbuildinfo
+
+# Local service and task-runner state
+.vercel/
+.turbo/
+**/supabase/.temp/
+**/supabase/.branches/
+
+# Test output and browser sessions
+coverage/
+playwright-report/
+test-results/
+**/playwright/.auth/
+
+# Logs and OS files
+*.log
+.DS_Store
