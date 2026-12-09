@@ -10,6 +10,7 @@ import {
   requestSupabase,
 } from "../../server/supabase.server";
 import { verifiedAdult } from "../../server/household-access.server";
+import { readChildProfiles } from "../children/child-profiles.server";
 import { invitationMailer } from "./invitation-mail.server";
 import type {
   acceptance,
@@ -34,9 +35,9 @@ type Invitation = {
 };
 
 export async function readSettings(householdId: string) {
-  const { supabase, membership } = await requireHousehold(householdId);
+  const { supabase, user, membership } = await requireHousehold(householdId);
   const isOwner = membership.role === "owner";
-  const [members, invites] = await Promise.all([
+  const [members, invites, children] = await Promise.all([
     supabase
       .from("memberships")
       .select("user_id,display_name,role,removed_at,hidden_from_new_work")
@@ -51,11 +52,14 @@ export async function readSettings(householdId: string) {
           .order("created_at", { ascending: false })
           .returns<Invitation[]>()
       : Promise.resolve({ data: [], error: null }),
+    readChildProfiles(supabase, householdId),
   ]);
   if (members.error || invites.error)
     throw new Error("Couldn't load family settings.");
   return {
     isOwner,
+    currentUserId: user.id,
+    children,
     members: members.data,
     invitations: invites.data.map((invite) => ({
       id: invite.id,

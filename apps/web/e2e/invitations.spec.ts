@@ -141,7 +141,90 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(
     page.getByRole("listitem").filter({ hasText: memberEmail }),
   ).toContainText("Accepted");
+  await page
+    .getByLabel("Child display name", { exact: true })
+    .fill("Child fixture");
+  await page
+    .getByLabel("Adult for new child")
+    .selectOption({ label: "Pilot member" });
+  await page.getByRole("button", { name: "Add child" }).click();
+  const childRow = page
+    .getByRole("listitem")
+    .filter({ hasText: "Child fixture" });
+  await expect(childRow).toContainText("Assigned to Pilot member");
+  await expect(childRow.getByLabel("Edit child display name")).toHaveCount(0);
+  await member.reload();
+  await member.getByLabel("Edit child display name").fill("Renamed child");
+  await member.getByRole("button", { name: "Save child name" }).click();
+  await expect(member.getByRole("status")).toContainText(
+    "Child profile saved.",
+  );
+  const child = await api
+    .from("child_profiles")
+    .select("id")
+    .eq("household_id", familyId)
+    .single();
+  expect(child.error).toBeNull();
+  const childTarget = { target: familyId, child: child.data!.id };
+  const noAssignmentPermission = await api.rpc("manage_child", {
+    ...childTarget,
+    operation: "assign",
+    child_name: null,
+    adult: (await api.auth.getUser()).data.user!.id,
+  });
+  expect(noAssignmentPermission.error?.code).toBe("42501");
+
+  const outsider = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false } },
+  );
+  expect(
+    (await outsider.auth.signInWithPassword({ email: revokeEmail, password }))
+      .error,
+  ).toBeNull();
+  const outsideHousehold = await outsider.rpc("create_household", {
+    household_name: "Outside family",
+    owner_name: "Outside adult",
+  });
+  expect(outsideHousehold.error).toBeNull();
+  const outsideChildren = await outsider
+    .from("child_profiles")
+    .select("id")
+    .eq("household_id", familyId);
+  expect(outsideChildren.data).toEqual([]);
+  const outsideRename = await outsider.rpc("manage_child", {
+    ...childTarget,
+    operation: "rename",
+    child_name: "Outside rename",
+    adult: null,
+  });
+  expect(outsideRename.error?.code).toBe("42501");
+
+  await page.reload();
+  const renamed = page
+    .getByRole("listitem")
+    .filter({ hasText: "Renamed child" });
+  await renamed
+    .getByLabel("Assigned adult")
+    .selectOption({ label: "Pilot owner" });
+  await renamed.getByRole("button", { name: "Save assignment" }).click();
+  await expect(renamed).toContainText("Assigned to Pilot owner");
+  const deniedRename = await api.rpc("manage_child", {
+    ...childTarget,
+    operation: "rename",
+    child_name: "Unauthorized name",
+    adult: null,
+  });
+  expect(deniedRename.data).toBe(false);
+  await renamed
+    .getByLabel("Assigned adult")
+    .selectOption({ label: "Pilot member" });
+  await renamed.getByRole("button", { name: "Save assignment" }).click();
+  await expect(renamed).toContainText("Assigned to Pilot member");
   const departed = page
+    .locator("section")
+    .filter({ has: page.getByRole("heading", { name: "Adults", exact: true }) })
     .getByRole("listitem")
     .filter({ hasText: "Pilot member" });
   expect(await departed.count()).toBe(1);
@@ -150,6 +233,14 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(departed).toContainText("Departed");
   await departed.getByRole("button", { name: "Hide departed adult" }).click();
   await expect(departed).toContainText("Hidden from new work");
+  const removedRename = await api.rpc("manage_child", {
+    ...childTarget,
+    operation: "rename",
+    child_name: "Removed adult name",
+    adult: null,
+  });
+  expect(removedRename.error?.code).toBe("42501");
+  await expect(renamed).toContainText("Needs an active adult assignment");
   await member.reload();
   await expect(
     member.getByRole("heading", { name: "Household unavailable" }),
