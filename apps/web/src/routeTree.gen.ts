@@ -15,6 +15,7 @@ import { Route as InviteRouteImport } from './routes/invite'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FamilyHouseholdIdRouteImport } from './routes/family.$householdId'
 import { Route as FamilyHouseholdIdIndexRouteImport } from './routes/family.$householdId.index'
+import { Route as FamilyHouseholdIdMeetingRouteImport } from './routes/family.$householdId.meeting'
 import { Route as FamilyHouseholdIdMoneyRouteImport } from './routes/family.$householdId.money'
 import { Route as FamilyHouseholdIdSettingsRouteImport } from './routes/family.$householdId.settings'
 
@@ -48,6 +49,12 @@ const FamilyHouseholdIdIndexRoute = FamilyHouseholdIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => FamilyHouseholdIdRoute,
 } as any)
+const FamilyHouseholdIdMeetingRoute =
+  FamilyHouseholdIdMeetingRouteImport.update({
+    id: '/meeting',
+    path: '/meeting',
+    getParentRoute: () => FamilyHouseholdIdRoute,
+  } as any)
 const FamilyHouseholdIdMoneyRoute = FamilyHouseholdIdMoneyRouteImport.update({
   id: '/money',
   path: '/money',
@@ -66,6 +73,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
@@ -75,6 +83,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId': typeof FamilyHouseholdIdIndexRoute
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/invite'
     | '/auth/callback'
+    | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId'
@@ -117,6 +129,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
@@ -174,6 +187,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdIndexRouteImport
       parentRoute: typeof FamilyHouseholdIdRoute
     }
+    '/family/$householdId/meeting': {
+      id: '/family/$householdId/meeting'
+      path: '/meeting'
+      fullPath: '/family/$householdId/meeting'
+      preLoaderRoute: typeof FamilyHouseholdIdMeetingRouteImport
+      parentRoute: typeof FamilyHouseholdIdRoute
+    }
     '/family/$householdId/money': {
       id: '/family/$householdId/money'
       path: '/money'
@@ -192,12 +212,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface FamilyHouseholdIdRouteChildren {
+  FamilyHouseholdIdMeetingRoute: typeof FamilyHouseholdIdMeetingRoute
   FamilyHouseholdIdMoneyRoute: typeof FamilyHouseholdIdMoneyRoute
   FamilyHouseholdIdSettingsRoute: typeof FamilyHouseholdIdSettingsRoute
   FamilyHouseholdIdIndexRoute: typeof FamilyHouseholdIdIndexRoute
 }
 
 const FamilyHouseholdIdRouteChildren: FamilyHouseholdIdRouteChildren = {
+  FamilyHouseholdIdMeetingRoute: FamilyHouseholdIdMeetingRoute,
   FamilyHouseholdIdMoneyRoute: FamilyHouseholdIdMoneyRoute,
   FamilyHouseholdIdSettingsRoute: FamilyHouseholdIdSettingsRoute,
   FamilyHouseholdIdIndexRoute: FamilyHouseholdIdIndexRoute,

@@ -20,7 +20,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
   page,
   browser,
 }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(75_000);
   const ownerEmail = `owner-${crypto.randomUUID()}@example.test`;
   const memberEmail = `member-${crypto.randomUUID()}@example.test`;
   const revokeEmail = `revoke-${crypto.randomUUID()}@example.test`;
@@ -448,6 +448,172 @@ test("owner resends, revokes, and removes an invited adult with current access",
   ).toBeVisible();
   await page.goto(`${familyPath}/settings`);
   await member.goto(`${familyPath}/settings`);
+  const meetingPath = `${familyPath}/meeting`;
+  const pastMonday = jakartaWeek(jakartaToday()).previous!;
+  const pastPath = `${meetingPath}?week=${pastMonday}`;
+  const memberId = (await api.auth.getUser()).data.user!.id;
+  const historicalIncome = await ownerApi.rpc("add_transaction", {
+    target: familyId,
+    submission: crypto.randomUUID(),
+    happened_on: pastMonday,
+    direction: "income",
+    rupiah: 3000,
+    summary: "Historical income",
+    entry_category: null,
+  });
+  expect(historicalIncome.data).toBe("created");
+  const invalidActionSave = await ownerApi.rpc("save_meeting", {
+    target: familyId,
+    meeting_week: pastMonday,
+    recap_summary: "Should be rolled back",
+    discussed_income: "3000",
+    discussed_expenses: "0",
+    initial_actions: [{ description: "", adult: memberId }],
+  });
+  expect(invalidActionSave.error?.code).toBe("23514");
+  expect(
+    (
+      await ownerApi
+        .from("meeting_recaps")
+        .select("week_start")
+        .eq("household_id", familyId)
+        .eq("week_start", pastMonday)
+    ).data,
+  ).toEqual([]);
+
+  await page.goto(pastPath);
+  await expect(page.getByText(/Rp\s*3[.,]000/).first()).toBeVisible();
+  await page
+    .getByLabel("What did the family agree on?")
+    .fill("Earlier weekly recap");
+  await page.getByRole("button", { name: "Add a follow-up action" }).click();
+  await page.getByLabel("Action description").fill("Check the pantry together");
+  await page
+    .getByLabel("Assigned adult")
+    .selectOption({ label: "Pilot member" });
+  await page.getByRole("button", { name: "Save recap" }).click();
+  await expect(page.getByRole("status")).toContainText("Meeting recap saved");
+  await expect(
+    page.getByText("Earlier weekly recap", { exact: true }),
+  ).toBeVisible();
+
+  await page.getByRole("link", { name: "Current week" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Weekly meeting" }),
+  ).toBeVisible();
+  for (const prompt of [
+    "What came in and went out?",
+    "What could we save or earn next week?",
+    "What did each person learn or need help with?",
+  ])
+    await expect(page.getByText(prompt, { exact: true })).toBeVisible();
+  await expect(
+    page.getByText("We listed the ingredients", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Check the pantry together", { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByLabel("What did the family agree on?")
+    .fill("Keep our weekly food plan");
+
+  const editIncome = (rupiah: number) =>
+    ownerApi.rpc("correct_transaction", {
+      target: familyId,
+      entry: entry.data!.id,
+      happened_on: jakartaToday(),
+      direction: "income",
+      rupiah,
+      summary: "Pilot income",
+      entry_category: null,
+    });
+  expect((await editIncome(18000)).data).toBe(true);
+  await page.getByRole("button", { name: "Save recap" }).click();
+  await expect(page.getByRole("alert")).toContainText("ledger totals changed");
+  await expect(page.getByLabel("What did the family agree on?")).toHaveValue(
+    "Keep our weekly food plan",
+  );
+  await expect(page.getByText(/Rp\s*18[.,]000/).first()).toBeVisible();
+  await page.getByRole("button", { name: "Save recap" }).click();
+  await expect(
+    page.getByText("Keep our weekly food plan", { exact: true }),
+  ).toBeVisible();
+
+  const retryRecap = await ownerApi.rpc("save_meeting", {
+    target: familyId,
+    meeting_week: jakartaWeek(jakartaToday()).monday,
+    recap_summary: "Repeat",
+    discussed_income: "18000",
+    discussed_expenses: "0",
+    initial_actions: [],
+  });
+  expect(retryRecap.data).toBe("already_saved");
+  expect((await editIncome(19000)).data).toBe(true);
+  await member.goto(meetingPath);
+  await expect(
+    member.getByRole("heading", { name: "Totals discussed" }),
+  ).toBeVisible();
+  await expect(member.getByText(/Rp\s*18[.,]000/).first()).toBeVisible();
+  await expect(member.getByText(/Rp\s*19[.,]000/)).toHaveCount(0);
+  const earlier = member
+    .getByRole("listitem")
+    .filter({ hasText: "Check the pantry together" });
+  await earlier.getByRole("button", { name: "Mark done" }).click();
+  await expect(member.getByRole("status")).toContainText("Action marked done");
+  await expect(earlier).toHaveCount(0);
+  await member.goto(pastPath);
+  await expect(
+    member
+      .getByRole("listitem")
+      .filter({ hasText: "Check the pantry together" }),
+  ).toContainText("Done");
+  const conflictWeek = jakartaWeek(pastMonday).previous!;
+  await page.goto(`${meetingPath}?week=${conflictWeek}`);
+  await page
+    .getByLabel("What did the family agree on?")
+    .fill("Draft from the owner");
+  const competingRecap = await api.rpc("save_meeting", {
+    target: familyId,
+    meeting_week: conflictWeek,
+    recap_summary: "Recap saved by the other adult",
+    discussed_income: "0",
+    discussed_expenses: "0",
+    initial_actions: [],
+  });
+  expect(competingRecap.data).toBe("saved");
+  await page.getByRole("button", { name: "Save recap" }).click();
+  await expect(page.getByRole("alert")).toContainText("A recap already exists");
+  await expect(page.getByLabel("What did the family agree on?")).toHaveValue(
+    "Draft from the owner",
+  );
+  await page.getByRole("button", { name: "Open saved recap" }).click();
+  await expect(
+    page.getByText("Recap saved by the other adult", { exact: true }),
+  ).toBeVisible();
+
+  const pendingMeeting = await page.context().newPage();
+  await pendingMeeting.goto(
+    `${meetingPath}?week=${jakartaWeek(conflictWeek).previous!}`,
+  );
+  await pendingMeeting
+    .getByLabel("What did the family agree on?")
+    .fill("Keep this recap draft");
+  await pendingMeeting
+    .getByRole("button", { name: "Add a follow-up action" })
+    .click();
+  await pendingMeeting
+    .getByLabel("Action description")
+    .fill("Keep this follow-up draft");
+  await pendingMeeting
+    .getByLabel("Assigned adult")
+    .selectOption({ label: "Pilot member" });
+  const outsideRecaps = await outsider
+    .from("meeting_recaps")
+    .select("week_start")
+    .eq("household_id", familyId);
+  expect(outsideRecaps.data).toEqual([]);
+  await page.goto(`${familyPath}/settings`);
+  await member.goto(`${familyPath}/settings`);
   const departed = page
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Adults", exact: true }) })
@@ -457,6 +623,26 @@ test("owner resends, revokes, and removes an invited adult with current access",
   page.once("dialog", (dialog) => dialog.accept());
   await departed.getByRole("button", { name: "Remove adult" }).click();
   await expect(departed).toContainText("Departed");
+  await pendingMeeting.getByRole("button", { name: "Save recap" }).click();
+  await expect(pendingMeeting.getByRole("alert")).toContainText(
+    "assignee is no longer active",
+  );
+  await expect(pendingMeeting.getByLabel("Assigned adult")).toHaveValue("");
+  await expect(
+    pendingMeeting.getByLabel("What did the family agree on?"),
+  ).toHaveValue("Keep this recap draft");
+  await expect(pendingMeeting.getByLabel("Action description")).toHaveValue(
+    "Keep this follow-up draft",
+  );
+  await pendingMeeting
+    .getByLabel("Assigned adult")
+    .selectOption({ label: "Pilot owner" });
+  await pendingMeeting.getByRole("button", { name: "Save recap" }).click();
+  await expect(
+    pendingMeeting.getByText("Keep this recap draft", { exact: true }),
+  ).toBeVisible();
+  await pendingMeeting.close();
+
   await departed.getByRole("button", { name: "Hide departed adult" }).click();
   await expect(departed).toContainText("Hidden from new work");
   const removedRename = await api.rpc("manage_child", {
