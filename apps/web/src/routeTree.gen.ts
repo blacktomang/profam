@@ -11,8 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AccountRouteImport } from './routes/account'
+import { Route as InviteRouteImport } from './routes/invite'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FamilyHouseholdIdRouteImport } from './routes/family.$householdId'
+import { Route as FamilyHouseholdIdIndexRouteImport } from './routes/family.$householdId.index'
+import { Route as FamilyHouseholdIdSettingsRouteImport } from './routes/family.$householdId.settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -22,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const AccountRoute = AccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InviteRoute = InviteRouteImport.update({
+  id: '/invite',
+  path: '/invite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthCallbackRoute = AuthCallbackRouteImport.update({
@@ -34,39 +42,80 @@ const FamilyHouseholdIdRoute = FamilyHouseholdIdRouteImport.update({
   path: '/family/$householdId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FamilyHouseholdIdIndexRoute = FamilyHouseholdIdIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => FamilyHouseholdIdRoute,
+} as any)
+const FamilyHouseholdIdSettingsRoute =
+  FamilyHouseholdIdSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => FamilyHouseholdIdRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/family/$householdId': typeof FamilyHouseholdIdRoute
+  '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
+  '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/family/$householdId': typeof FamilyHouseholdIdRoute
+  '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
+  '/family/$householdId': typeof FamilyHouseholdIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
+  '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/family/$householdId': typeof FamilyHouseholdIdRoute
+  '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
+  '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/account' | '/auth/callback' | '/family/$householdId'
+  fullPaths:
+    | '/'
+    | '/account'
+    | '/invite'
+    | '/auth/callback'
+    | '/family/$householdId'
+    | '/family/$householdId/settings'
+    | '/family/$householdId/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/account' | '/auth/callback' | '/family/$householdId'
-  id: '__root__' | '/' | '/account' | '/auth/callback' | '/family/$householdId'
+  to:
+    | '/'
+    | '/account'
+    | '/invite'
+    | '/auth/callback'
+    | '/family/$householdId/settings'
+    | '/family/$householdId'
+  id:
+    | '__root__'
+    | '/'
+    | '/account'
+    | '/invite'
+    | '/auth/callback'
+    | '/family/$householdId'
+    | '/family/$householdId/settings'
+    | '/family/$householdId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AccountRoute: typeof AccountRoute
+  InviteRoute: typeof InviteRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
-  FamilyHouseholdIdRoute: typeof FamilyHouseholdIdRoute
+  FamilyHouseholdIdRoute: typeof FamilyHouseholdIdRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
@@ -85,6 +134,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/invite': {
+      id: '/invite'
+      path: '/invite'
+      fullPath: '/invite'
+      preLoaderRoute: typeof InviteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/callback': {
       id: '/auth/callback'
       path: '/auth/callback'
@@ -99,14 +155,42 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/family/$householdId/': {
+      id: '/family/$householdId/'
+      path: '/'
+      fullPath: '/family/$householdId/'
+      preLoaderRoute: typeof FamilyHouseholdIdIndexRouteImport
+      parentRoute: typeof FamilyHouseholdIdRoute
+    }
+    '/family/$householdId/settings': {
+      id: '/family/$householdId/settings'
+      path: '/settings'
+      fullPath: '/family/$householdId/settings'
+      preLoaderRoute: typeof FamilyHouseholdIdSettingsRouteImport
+      parentRoute: typeof FamilyHouseholdIdRoute
+    }
   }
 }
+
+interface FamilyHouseholdIdRouteChildren {
+  FamilyHouseholdIdSettingsRoute: typeof FamilyHouseholdIdSettingsRoute
+  FamilyHouseholdIdIndexRoute: typeof FamilyHouseholdIdIndexRoute
+}
+
+const FamilyHouseholdIdRouteChildren: FamilyHouseholdIdRouteChildren = {
+  FamilyHouseholdIdSettingsRoute: FamilyHouseholdIdSettingsRoute,
+  FamilyHouseholdIdIndexRoute: FamilyHouseholdIdIndexRoute,
+}
+
+const FamilyHouseholdIdRouteWithChildren =
+  FamilyHouseholdIdRoute._addFileChildren(FamilyHouseholdIdRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AccountRoute: AccountRoute,
+  InviteRoute: InviteRoute,
   AuthCallbackRoute: AuthCallbackRoute,
-  FamilyHouseholdIdRoute: FamilyHouseholdIdRoute,
+  FamilyHouseholdIdRoute: FamilyHouseholdIdRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

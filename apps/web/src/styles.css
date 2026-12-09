@@ -109,3 +109,30 @@ a {
   outline: 3px solid #478661;
   outline-offset: 3px;
 }
+
+.card + .card {
+  margin-top: 1rem;
+}
+.records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.records li {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  overflow-wrap: anywhere;
+}
+.records li + li {
+  border-top: 1px solid #d5e0d6;
+}
+.records .links {
+  margin-block: 0.5rem 0;
+}
+.family-nav a {
+  padding: 0.5rem 0;
+}
+.family-nav a[aria-current="page"] {
+  font-weight: 750;
+}

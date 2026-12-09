@@ -19,6 +19,7 @@ export async function updateAccount(
   if (!hasSupabaseConfig()) return { message: "Sign-in is not configured." };
   const supabase = requestSupabase();
   const callback = new URL("/auth/callback", appOrigin());
+  if (data.invite) callback.searchParams.set("invite", data.invite);
 
   switch (data.mode) {
     case "signup": {

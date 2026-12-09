@@ -1,39 +1,12 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
+import { password, setupHousehold, signIn, signUp } from "./account-helpers";
 import { localMailLink } from "./local-mail";
 
 test.skip(
   !process.env.PROFAM_MAILPIT_URL,
   "Requires the local Supabase mail catcher",
 );
-
-const password = "P1lot-account-test!";
-
-async function signUp(page: Page, email: string) {
-  await page.goto("/account?mode=signup");
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Create an account" }).click();
-  await expect(page.getByRole("status")).toContainText("verification link");
-}
-
-async function signIn(page: Page, email: string, value = password) {
-  await page.goto("/account");
-  await page.getByLabel("Email", { exact: true }).fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(value);
-  await page.getByRole("button", { name: "Sign in" }).click();
-}
-
-async function setupHousehold(page: Page, name: string, displayName: string) {
-  await expect(
-    page.getByRole("heading", { name: "Create your household" }),
-  ).toBeVisible();
-  await page.getByLabel("Household name").fill(name);
-  await page.getByLabel("Your display name").fill(displayName);
-  await page.getByRole("button", { name: "Create household" }).click();
-  await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
-  await expect(page.getByText(name, { exact: true })).toBeVisible();
-}
 
 test("verified account creates one household, recovers access, and is isolated from a second household", async ({
   page,

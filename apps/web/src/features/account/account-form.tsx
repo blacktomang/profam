@@ -14,9 +14,11 @@ const titles: Record<AccountMode, string> = {
 export function AccountForm({
   mode,
   expired,
+  invite,
 }: {
   mode: AccountMode;
   expired: boolean;
+  invite?: string;
 }) {
   const [feedback, setFeedback] = useState<AccountFeedback>();
   const [pending, setPending] = useState(false);
@@ -30,12 +32,16 @@ export function AccountForm({
       const result = await submitAccount({
         data: {
           mode,
+          invite,
           email: form.get("email"),
           password: form.get("password"),
         },
       });
       setFeedback(result);
-      if (result.navigate) window.location.assign("/");
+      if (result.navigate)
+        window.location.assign(
+          invite ? `/invite?token=${encodeURIComponent(invite)}` : "/",
+        );
     } catch {
       setFeedback({ message: "Couldn't complete the request. Try again." });
     } finally {
@@ -88,15 +94,17 @@ export function AccountForm({
       <div className="links">
         {mode === "signin" ? (
           <>
-            <Link to="/account" search={{ mode: "signup" }}>
+            <Link to="/account" search={{ mode: "signup", invite }}>
               Create an account
             </Link>
-            <Link to="/account" search={{ mode: "forgot" }}>
+            <Link to="/account" search={{ mode: "forgot", invite }}>
               Forgot password?
             </Link>
           </>
         ) : (
-          <Link to="/account">Back to sign in</Link>
+          <Link to="/account" search={{ invite }}>
+            Back to sign in
+          </Link>
         )}
       </div>
     </section>

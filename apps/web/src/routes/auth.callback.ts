@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { appOrigin, requestSupabase } from "../server/supabase.server";
+import { invitationToken } from "../features/settings/invitation-input";
 import { beginRecovery } from "../features/account/recovery.server";
 
 export const Route = createFileRoute("/auth/callback")({
@@ -8,6 +9,7 @@ export const Route = createFileRoute("/auth/callback")({
       GET: async ({ request }) => {
         const params = new URL(request.url).searchParams;
         const code = params.get("code");
+        const invite = invitationToken.safeParse(params.get("invite")).data;
         const tokenHash = params.get("token_hash");
         const type = params.get("type");
         const supabase = requestSupabase();
@@ -35,15 +37,20 @@ export const Route = createFileRoute("/auth/callback")({
         }
         if (recovery) verified = await beginRecovery(supabase);
 
-        const destination = verified
-          ? recovery
-            ? "/account?mode=reset"
-            : "/"
-          : "/account?link=expired";
+        const path =
+          !verified || recovery ? "/account" : invite ? "/invite" : "/";
+        const destination = new URL(path, appOrigin());
+        if (!verified) destination.searchParams.set("link", "expired");
+        if (verified && recovery) destination.searchParams.set("mode", "reset");
+        if (invite)
+          destination.searchParams.set(
+            path === "/invite" ? "token" : "invite",
+            invite,
+          );
         return new Response(null, {
           status: 303,
           headers: {
-            location: new URL(destination, appOrigin()).toString(),
+            location: destination.toString(),
             "cache-control": "private, no-store",
             "referrer-policy": "no-referrer",
           },

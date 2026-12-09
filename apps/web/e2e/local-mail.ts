@@ -1,7 +1,11 @@
 import { expect } from "@playwright/test";
 
-export async function localMailLink(recipient: string, subject: RegExp) {
-  const origin = process.env.PROFAM_MAILPIT_URL;
+export async function localMailLink(
+  recipient: string,
+  subject: RegExp,
+  origin = process.env.PROFAM_MAILPIT_URL,
+  previous?: string,
+) {
   if (!origin) throw new Error("Set PROFAM_MAILPIT_URL for local email tests.");
   let link: string | undefined;
   await expect
@@ -29,7 +33,7 @@ export async function localMailLink(recipient: string, subject: RegExp) {
             "&amp;",
             "&",
           ) ?? mail.Text?.match(/https?:\/\/[^\s>)]+/)?.[0];
-        return Boolean(link);
+        return Boolean(link && link !== previous);
       },
       { timeout: 15000 },
     )

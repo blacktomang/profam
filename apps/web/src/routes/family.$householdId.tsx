@@ -1,10 +1,10 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { SignOutButton } from "../features/account/sign-out-button";
 import { loadHousehold } from "../features/household/household-functions";
 
 export const Route = createFileRoute("/family/$householdId")({
   loader: ({ params }) => loadHousehold({ data: params.householdId }),
-  component: Household,
+  component: FamilyLayout,
   notFoundComponent: () => (
     <section className="card">
       <h1>Household unavailable</h1>
@@ -14,20 +14,25 @@ export const Route = createFileRoute("/family/$householdId")({
   ),
 });
 
-function Household() {
-  const { name } = Route.useLoaderData();
+function FamilyLayout() {
+  const { id: householdId, name } = Route.useLoaderData();
   return (
-    <section className="card">
+    <>
       <p className="context">{name}</p>
-      <h1>This week</h1>
-      <p>
-        Review shared money, talk through weekly goals, and plan your family's
-        next steps.
-      </p>
-      <div className="links">
-        <Link to="/">Your households</Link>
+      <nav aria-label="Household" className="links family-nav">
+        <Link
+          to="/family/$householdId"
+          params={{ householdId }}
+          activeOptions={{ exact: true }}
+        >
+          This week
+        </Link>
+        <Link to="/family/$householdId/settings" params={{ householdId }}>
+          Family settings
+        </Link>
         <SignOutButton />
-      </div>
-    </section>
+      </nav>
+      <Outlet />
+    </>
   );
 }
