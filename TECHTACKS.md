@@ -9,6 +9,7 @@ Follow the [application code conventions](docs/ARCHITECTURE.md) when implementin
 | Data             | Supabase PostgreSQL with versioned SQL migrations | Family-scoped records, database constraints, and atomic writes                                         |
 | Sign-in          | Supabase Auth                                     | Verified adult email accounts, sign-in, and account recovery                                           |
 | Invitation email | Transactional email service, provider open        | Deliver role-bound family invitation links. The app tracks expiry, revocation, resend, and acceptance. |
+| Dates and time   | Day.js with UTC, Timezone, and IsoWeek plugins    | Date validation and formatting, Jakarta calendar weeks, and expiry checks                              |
 | Hosting          | Vercel                                            | HTTPS for the pilot app and previews with test data                                                    |
 | Monorepo         | pnpm workspaces                                   | One lockfile and workspace dependencies across apps and shared packages                                |
 | Tooling          | ESLint, Prettier, Vitest, and Playwright          | Linting, formatting, application tests, and browser checks                                             |
@@ -33,7 +34,7 @@ Keep a shared Prettier configuration at the workspace root and start with Pretti
 - Use TanStack Router loaders for page data and TanStack Start server functions for database operations such as saving a ledger entry or meeting recap. Keep Supabase session handling tied to each request.
 - Use the authenticated adult account and the current application membership record to authorize every server-side family operation. Use PostgreSQL row-level security to enforce family isolation on exposed tables. An invitation grants access only after the server checks the role-bound link, its status and expiry, and the verified email address.
 - Use PostgreSQL constraints for membership, weekly goals, and weekly recaps. Use a database transaction for recap totals and initial follow-up actions. Give repeated submissions a stable request identifier where deduplication is needed.
-- Store household ledger dates as calendar dates and group ledger entries, goals, and recaps by the Monday date in `Asia/Jakarta`. Use integer rupiah for amounts and timestamps for events such as invitation expiry.
+- Store household ledger dates and week starts as PostgreSQL `date` values. Use Day.js to calculate Monday–Sunday weeks in `Asia/Jakarta` and to format household-facing dates. Store events such as invitation expiry as PostgreSQL `timestamptz` instants. Use integer rupiah for amounts.
 - Keep email credentials and app secrets in provider-managed environment settings. Check that the selected database plan supports the backup and restore workflow, and test a restore before using real household records.
 
 ## Before implementation and launch

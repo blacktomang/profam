@@ -1,6 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { createHash, randomBytes } from "node:crypto";
 import type { z } from "zod";
+import { dayjs } from "../../dates";
 import {
   requireAdult,
   requireHousehold,
@@ -56,6 +57,7 @@ export async function readSettings(householdId: string) {
   ]);
   if (members.error || invites.error)
     throw new Error("Couldn't load family settings.");
+  const now = dayjs.utc();
   return {
     isOwner,
     currentUserId: user.id,
@@ -69,7 +71,7 @@ export async function readSettings(householdId: string) {
         ? ("Accepted" as const)
         : invite.revoked_at
           ? ("Revoked" as const)
-          : new Date(invite.expires_at).getTime() <= Date.now()
+          : dayjs.utc(invite.expires_at).diff(now) <= 0
             ? ("Expired" as const)
             : ("Pending" as const),
     })),

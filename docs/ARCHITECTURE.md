@@ -29,6 +29,7 @@ apps/web/
 - Each protected server operation validates input, gets the session for the current request, and checks current workspace membership and any required role, ownership, or child assignment. Scope database operations to the authorized workspace. Use Supabase row-level security as an additional boundary on exposed tables.
 - Keep secrets and privileged database clients in server-only modules. Use `.server.ts` for those modules and TanStack Start's server-only protection at the boundary. Route components and loaders that can run in the browser call the server-function interface.
 - Use database constraints for uniqueness and transactions for writes that must succeed together. Return only the fields the UI needs. Return safe, structured validation and conflict errors to forms and keep entered values on failure.
+- Import the configured Day.js instance from `apps/web/src/dates.ts` for application date calculations and formatting. Treat date-only values as calendar days and convert stored timestamps to `Asia/Jakarta` for household-facing dates.
 - Use one set of helpers for Jakarta calendar weeks and integer rupiah formatting once the ledger introduces them. Reuse those helpers in goals and meetings so all three features show the same week and amounts.
 
 For example, the ledger route loads a week's entries through a ledger server function. `TransactionForm` calls the ledger write function, which validates the amount, checks workspace access, and saves the entry. On success, the UI refreshes the route data so the list and totals agree.

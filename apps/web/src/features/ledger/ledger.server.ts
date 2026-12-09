@@ -2,7 +2,7 @@ import "@tanstack/react-start/server-only";
 import { z } from "zod";
 import { requireHousehold } from "../../server/household-access.server";
 import type { RequestSupabase } from "../../server/supabase.server";
-import { jakartaToday, jakartaWeek } from "./jakarta-week";
+import { calendarDate, jakartaToday, jakartaWeek } from "./jakarta-week";
 import type { LedgerChange, LedgerFeedback } from "./ledger-input";
 import { summarizeMoney } from "./rupiah";
 
@@ -10,7 +10,7 @@ const ledgerRows = z.array(
   z.object({
     id: z.uuid(),
     created_by: z.uuid(),
-    entry_date: z.iso.date(),
+    entry_date: calendarDate,
     kind: z.enum(["income", "expense"]),
     amount: z.string().regex(/^\d+$/),
     label: z.string(),

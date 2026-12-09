@@ -1,13 +1,9 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { formatJakartaTimestamp } from "../../dates";
 import { FormFeedback } from "../../components/form-feedback";
 import type { SettingsAction, SettingsFeedback } from "./invitation-input";
 import { saveSettings, type loadSettings } from "./settings-functions";
-
-const dateFormat = new Intl.DateTimeFormat("en-ID", {
-  timeZone: "Asia/Jakarta",
-  dateStyle: "medium",
-});
 
 export function AdultSettings({
   householdId,
@@ -135,7 +131,7 @@ export function AdultSettings({
                   <span>
                     {invitation.status}
                     {invitation.status === "Pending" &&
-                      ` · Expires ${dateFormat.format(new Date(invitation.expiresAt))}`}
+                      ` · Expires ${formatJakartaTimestamp(invitation.expiresAt)}`}
                   </span>
                   {(invitation.status === "Pending" ||
                     invitation.status === "Expired") && (

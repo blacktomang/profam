@@ -1,6 +1,7 @@
 import "@tanstack/react-start/server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getCookie, setCookie } from "@tanstack/react-start/server";
+import { dayjs } from "../../dates";
 import { appOrigin, type RequestSupabase } from "../../server/supabase.server";
 
 const cookieName = "profam-recovery";
@@ -39,7 +40,7 @@ export async function beginRecovery(supabase: RequestSupabase) {
   if (!hasRecoveryConfig()) return false;
   const id = await sessionId(supabase);
   if (!id) return false;
-  const expiry = String(Math.floor(Date.now() / 1000) + lifetimeSeconds);
+  const expiry = String(dayjs.utc().add(lifetimeSeconds, "second").unix());
   writeRecoveryCookie(
     `${expiry}.${proofSignature(id, expiry)}`,
     lifetimeSeconds,
@@ -54,7 +55,7 @@ export async function hasRecoveryProof(supabase: RequestSupabase) {
     !expiry ||
     !signature ||
     !/^\d+$/.test(expiry) ||
-    Number(expiry) <= Date.now() / 1000
+    Number(expiry) <= dayjs.utc().unix()
   )
     return false;
   const id = await sessionId(supabase);
