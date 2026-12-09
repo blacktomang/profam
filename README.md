@@ -37,3 +37,7 @@ Put schema changes in versioned SQL files under `supabase/migrations/`. Run `sup
 - [Code conventions](docs/ARCHITECTURE.md) for feature layout, naming, and server boundaries.
 - [MVP backlog](tasks/TODO/) and [task workflow](tasks/README.md) for implementation, review, and testing.
 - [Contributor and agent instructions](AGENTS.md) for verification and commit conventions.
+
+Set `AUTH_RECOVERY_SECRET` to a server-only random value of at least 32 characters (for example, from `openssl rand -hex 32`). Enable email confirmations for development and add `/auth/callback` on the exact `APP_ORIGIN` to Supabase's redirect allowlist. The default Supabase email templates use PKCE and must be opened in the browser that requested the link. A project that requires cross-device confirmation can use a token-hash template pointing to `{{ .SiteURL }}/auth/callback?type=email&token_hash={{ .TokenHash }}` for sign-up and `type=recovery` for password recovery.
+
+For the production-build account check, start local Supabase with email confirmation and its mail catcher enabled. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ORIGIN=http://127.0.0.1:4173`, and `PROFAM_MAILPIT_URL=http://127.0.0.1:54324` in the shell. Allow `http://127.0.0.1:4173/auth/callback` in local Auth and use dummy accounts only.

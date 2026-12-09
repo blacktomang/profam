@@ -1,0 +1,104 @@
+import { Link } from "@tanstack/react-router";
+import { useState, type FormEvent } from "react";
+import { FieldError, FormFeedback } from "../../components/form-feedback";
+import { submitAccount } from "./account-functions";
+import type { AccountFeedback, AccountMode } from "./account-input";
+
+const titles: Record<AccountMode, string> = {
+  signin: "Sign in",
+  signup: "Create an account",
+  forgot: "Get a password reset link",
+  reset: "Set a new password",
+};
+
+export function AccountForm({
+  mode,
+  expired,
+}: {
+  mode: AccountMode;
+  expired: boolean;
+}) {
+  const [feedback, setFeedback] = useState<AccountFeedback>();
+  const [pending, setPending] = useState(false);
+  const { email, password } = feedback?.fields ?? {};
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setPending(true);
+    try {
+      const result = await submitAccount({
+        data: {
+          mode,
+          email: form.get("email"),
+          password: form.get("password"),
+        },
+      });
+      setFeedback(result);
+      if (result.navigate) window.location.assign("/");
+    } catch {
+      setFeedback({ message: "Couldn't complete the request. Try again." });
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return (
+    <section className="card compact">
+      <h1>{titles[mode]}</h1>
+      {expired && (
+        <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
+      )}
+      <form onSubmit={submit}>
+        {mode !== "reset" && (
+          <label>
+            Email
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              aria-invalid={Boolean(email)}
+              aria-describedby={email ? "account-email-error" : undefined}
+            />
+            <FieldError id="account-email-error" errors={email} />
+          </label>
+        )}
+        {mode !== "forgot" && (
+          <label>
+            Password
+            <input
+              name="password"
+              type="password"
+              autoComplete={
+                mode === "signin" ? "current-password" : "new-password"
+              }
+              required
+              aria-invalid={Boolean(password)}
+              aria-describedby={password ? "account-password-error" : undefined}
+            />
+            <FieldError id="account-password-error" errors={password} />
+          </label>
+        )}
+        {feedback && <FormFeedback {...feedback} />}
+        <button disabled={pending}>
+          {pending ? "Submitting…" : titles[mode]}
+        </button>
+      </form>
+      <div className="links">
+        {mode === "signin" ? (
+          <>
+            <Link to="/account" search={{ mode: "signup" }}>
+              Create an account
+            </Link>
+            <Link to="/account" search={{ mode: "forgot" }}>
+              Forgot password?
+            </Link>
+          </>
+        ) : (
+          <Link to="/account">Back to sign in</Link>
+        )}
+      </div>
+    </section>
+  );
+}

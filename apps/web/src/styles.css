@@ -36,3 +36,76 @@ h1 {
 p {
   margin-block: 0.75rem;
 }
+
+.compact {
+  max-width: 36rem;
+}
+.context {
+  color: #355b49;
+  font-weight: 650;
+}
+form {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+label {
+  display: grid;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+input,
+select,
+textarea {
+  border: 1px solid #82988b;
+  border-radius: 0.5rem;
+  padding: 0.625rem;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+  width: 100%;
+}
+button,
+.button {
+  width: fit-content;
+  display: inline-block;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  padding: 0.625rem 1rem;
+  font: inherit;
+  font-weight: 650;
+  background: #244e3c;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+}
+button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+.secondary {
+  color: #244e3c;
+  background: #fff;
+  border-color: #82988b;
+}
+a {
+  color: #244e3c;
+  text-underline-offset: 0.2em;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-block: 1rem;
+}
+.error {
+  color: #9c2525;
+}
+.success {
+  color: #265644;
+}
+:focus-visible {
+  outline: 3px solid #478661;
+  outline-offset: 3px;
+}
