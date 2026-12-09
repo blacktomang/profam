@@ -42,6 +42,8 @@ Example: “Apply to two remote roles.” The member can record “Sent one appl
 
 ### Weekly meeting
 
+The owner can set an optional weekday and time in Family settings. Adults can see the schedule in Family settings.
+
 Open the selected week and see its shared money summary, goals, and updates in one view. Adults can open a previous week when a meeting slips.
 
 Use three prompts: What came in and went out? What could we save or earn next week? What did each person learn or need help with?

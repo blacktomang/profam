@@ -38,10 +38,37 @@ test("owner resends, revokes, and removes an invited adult with current access",
     page.getByRole("heading", { name: "Family settings" }),
   ).toBeVisible();
 
+  const scheduling = page.locator("section").filter({
+    has: page.getByRole("heading", { name: "Weekly meeting schedule" }),
+  });
+  const saveSchedule = () =>
+    scheduling.getByRole("button", { name: "Save meeting schedule" }).click();
+  await expect(scheduling.getByText("No meeting schedule yet.")).toBeVisible();
+  await scheduling.getByLabel("Weekly meeting day").selectOption("1");
+  await saveSchedule();
+  await expect(
+    scheduling.locator("p").getByText("Monday", { exact: true }),
+  ).toBeVisible();
+  await scheduling.getByLabel("Meeting time in Jakarta").fill("19:00");
+  await saveSchedule();
+  await expect(
+    scheduling.getByText("Monday at 19:00 Jakarta time", { exact: true }),
+  ).toBeVisible();
+  await scheduling.getByLabel("Weekly meeting day").selectOption("0");
+  await saveSchedule();
+  await expect(scheduling.getByText("No meeting schedule yet.")).toBeVisible();
+  await scheduling.getByLabel("Weekly meeting day").selectOption("1");
+  await saveSchedule();
+  await expect(
+    scheduling.locator("p").getByText("Monday", { exact: true }),
+  ).toBeVisible();
+
   const send = async (email: string) => {
     await page.getByLabel("Invite an adult by email").fill(email);
     await page.getByRole("button", { name: "Send invitation" }).click();
-    await expect(page.getByRole("status")).toContainText("Invitation sent.");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Invitation sent." }),
+    ).toBeVisible();
     await expect(
       page.getByRole("listitem").filter({ hasText: email }),
     ).toContainText("Pending");
@@ -126,6 +153,12 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await accept(revokedAdult, "Revoked recipient");
   await expect(revokedAdult.getByRole("alert")).toContainText("fresh link");
   await revokedAdult.close();
+  const scheduleDenied = await api.rpc("set_meeting_schedule", {
+    target: familyId,
+    meeting_weekday: 3,
+    local_meeting_time: "19:00",
+  });
+  expect(scheduleDenied.error?.code).toBe("42501");
   const forbidden = await api.rpc("issue_invitation", {
     target: familyId,
     address: revokeEmail,
@@ -135,9 +168,21 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await member.getByRole("link", { name: "Family settings" }).click();
   await expect(member.getByRole("heading", { name: "Adults" })).toBeVisible();
   await expect(
+    member.getByRole("button", { name: "Save meeting schedule" }),
+  ).toHaveCount(0);
+  await expect(
     member.getByRole("heading", { name: "Invitations" }),
   ).toHaveCount(0);
 
+  await expect(
+    member
+      .locator("section")
+      .filter({
+        has: member.getByRole("heading", { name: "Weekly meeting schedule" }),
+      })
+      .locator("p")
+      .getByText("Monday", { exact: true }),
+  ).toBeVisible();
   await page.goto(`${familyPath}/settings`);
   await expect(
     page.getByRole("listitem").filter({ hasText: memberEmail }),
@@ -194,6 +239,17 @@ test("owner resends, revokes, and removes an invited adult with current access",
     .select("id")
     .eq("household_id", familyId);
   expect(outsideChildren.data).toEqual([]);
+  const outsideSchedule = await outsider
+    .from("households")
+    .select("meeting_day,meeting_time")
+    .eq("id", familyId);
+  expect(outsideSchedule.data).toEqual([]);
+  const outsideScheduleWrite = await outsider.rpc("set_meeting_schedule", {
+    target: familyId,
+    meeting_weekday: 4,
+    local_meeting_time: "19:00",
+  });
+  expect(outsideScheduleWrite.error?.code).toBe("42501");
   const outsideRename = await outsider.rpc("manage_child", {
     ...childTarget,
     operation: "rename",

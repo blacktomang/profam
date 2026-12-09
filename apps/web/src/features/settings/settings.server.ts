@@ -11,6 +11,7 @@ import {
   requestSupabase,
 } from "../../server/supabase.server";
 import { verifiedAdult } from "../../server/household-access.server";
+import { readMeetingSchedule } from "../meeting/meeting-schedule.server";
 import { readChildProfiles } from "../children/child-profiles.server";
 import { invitationMailer } from "./invitation-mail.server";
 import type {
@@ -38,7 +39,7 @@ type Invitation = {
 export async function readSettings(householdId: string) {
   const { supabase, user, membership } = await requireHousehold(householdId);
   const isOwner = membership.role === "owner";
-  const [members, invites, children] = await Promise.all([
+  const [members, invites, children, schedule] = await Promise.all([
     supabase
       .from("memberships")
       .select("user_id,display_name,role,removed_at,hidden_from_new_work")
@@ -54,12 +55,14 @@ export async function readSettings(householdId: string) {
           .returns<Invitation[]>()
       : Promise.resolve({ data: [], error: null }),
     readChildProfiles(supabase, householdId),
+    readMeetingSchedule(supabase, householdId),
   ]);
   if (members.error || invites.error)
     throw new Error("Couldn't load family settings.");
   const now = dayjs.utc();
   return {
     isOwner,
+    schedule,
     currentUserId: user.id,
     children,
     members: members.data,
