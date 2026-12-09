@@ -34,9 +34,15 @@ apps/web/
 
 For example, the ledger route loads a week's entries through a ledger server function. `TransactionForm` calls the ledger write function, which validates the amount, checks workspace access, and saves the entry. On success, the UI refreshes the route data so the list and totals agree.
 
+## CSS loading
+
+- Keep typography, the app shell, forms, buttons, and shared layout styles in the global [styles.css](../apps/web/src/styles.css).
+- Put feature-specific rules next to their components, use feature-specific class names, and import each stylesheet with `?url&no-inline`. Render a React stylesheet link with `precedence={featureStylePrecedence}` so server-rendered HTML includes the stylesheet and Vite emits a separately cacheable asset. [Money totals component](../apps/web/src/features/ledger/ledger-summary.tsx)
+- In each consuming route, return `loadFeatureStyles([featureCss], preload)` from `beforeLoad`. The helper waits for styles before client navigation swaps the screen, reuses loaded stylesheets, and skips stylesheet requests during intent preloads. [Family money route](../apps/web/src/routes/family.$householdId.money.tsx)
+- Verify the production build by loading the route directly with JavaScript disabled and then navigating to it with a delayed stylesheet response. Check that an unrelated route skips the feature CSS and that returning to the feature reuses the loaded stylesheet. [Playwright stylesheet regression test](../apps/web/e2e/styles.spec.ts)
+
 ## UI and verification
 
 - Reuse the app shell, form controls, and status messages once established. Use the same loading, empty, error, and save feedback patterns across features. Use native labels and controls where possible and keep the main flows usable on narrow screens.
-- Keep the shell, shared controls, and basic typography in `apps/web/src/styles.css`. For feature rules, colocate a stylesheet and reference its Vite URL through a React stylesheet link with `precedence` so server-rendered HTML includes it. Use `loadFeatureStyles` in the consuming routes to wait for those resources before client navigation commits. Skip stylesheet fetching during intent preloads.
 - Colocate unit tests with the code they cover using `*.test.ts` or `*.test.tsx`. Put browser flows under `apps/web/e2e/`. Cover business rules and user-visible behavior with the existing test tools.
 - Run the project's type check, lint, and Prettier scripts. During review, check that the change reuses existing conventions and maintains the route, feature, and server boundaries. Update this guide and show the new pattern in code when a deliberate convention change is needed.
