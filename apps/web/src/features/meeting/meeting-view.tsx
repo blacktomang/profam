@@ -1,12 +1,15 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormFeedback } from "../../components/form-feedback";
+import { featureStylePrecedence } from "../../feature-styles";
+import goalRecordCss from "../goals/goal-record.css?url&no-inline";
 import { GoalDetails } from "../goals/goal-details";
 import { formatDate } from "../ledger/jakarta-week";
 import { MoneyTotals, WeekNavigation } from "../ledger/ledger-summary";
 import { saveMeeting, type loadMeeting } from "./meeting-functions";
 import type { MeetingChange, MeetingFeedback } from "./meeting-input";
 import { RecapForm } from "./recap-form";
+import meetingCss from "./meeting.css?url&no-inline";
 import { MeetingStart } from "./meeting-start";
 
 type Meeting = Awaited<ReturnType<typeof loadMeeting>>;
@@ -45,6 +48,16 @@ export function MeetingView({
     save({ operation: "complete", householdId, actionId });
   return (
     <>
+      <link
+        rel="stylesheet"
+        href={meetingCss}
+        precedence={featureStylePrecedence}
+      />
+      <link
+        rel="stylesheet"
+        href={goalRecordCss}
+        precedence={featureStylePrecedence}
+      />
       <h1>Weekly meeting</h1>
       <MeetingStart
         householdId={householdId}

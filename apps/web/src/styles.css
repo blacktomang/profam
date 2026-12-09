@@ -137,61 +137,7 @@ a {
   font-weight: 750;
 }
 
-.money-totals {
-  display: grid;
-  gap: 0.75rem;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-}
-.money-totals div {
-  background: #f3f6ef;
-  border-radius: 0.625rem;
-  padding: 0.75rem;
-}
-.money-totals dt {
-  color: #355b49;
-}
-.money-totals dd {
-  margin: 0;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
-}
 summary {
   cursor: pointer;
   color: #244e3c;
-}
-
-.goal-record {
-  border-top: 1px solid #d5e0d6;
-  padding-block: 0.75rem;
-}
-.goal-record h3 {
-  margin-block: 0.25rem 0.5rem;
-}
-.goal-record details {
-  margin-block: 0.6rem;
-}
-.goal-notes {
-  margin-block: 0.75rem;
-}
-.goal-notes dt {
-  color: #355b49;
-  font-weight: 650;
-}
-.goal-notes dd {
-  margin: 0 0 0.5rem;
-  overflow-wrap: anywhere;
-}
-
-.action-fields {
-  min-inline-size: 0;
-  border: 1px solid #d5e0d6;
-  border-radius: 0.625rem;
-  padding: 1rem;
-  display: grid;
-  gap: 0.75rem;
-}
-.recap-summary {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
 }

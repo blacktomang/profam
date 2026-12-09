@@ -1,3 +1,5 @@
+import { featureStylePrecedence } from "../../feature-styles";
+import moneyTotalsCss from "./money-totals.css?url&no-inline";
 import { formatDate, jakartaWeek } from "./jakarta-week";
 import { formatRupiah, type summarizeMoney } from "./rupiah";
 
@@ -7,20 +9,27 @@ export function MoneyTotals({
   totals: ReturnType<typeof summarizeMoney>;
 }) {
   return (
-    <dl className="money-totals">
-      <div>
-        <dt>Money in</dt>
-        <dd>{formatRupiah(totals.income)}</dd>
-      </div>
-      <div>
-        <dt>Money out</dt>
-        <dd>{formatRupiah(totals.expenses)}</dd>
-      </div>
-      <div>
-        <dt>Net cash flow</dt>
-        <dd>{formatRupiah(totals.net)}</dd>
-      </div>
-    </dl>
+    <>
+      <link
+        rel="stylesheet"
+        href={moneyTotalsCss}
+        precedence={featureStylePrecedence}
+      />
+      <dl className="money-totals">
+        <div>
+          <dt>Money in</dt>
+          <dd>{formatRupiah(totals.income)}</dd>
+        </div>
+        <div>
+          <dt>Money out</dt>
+          <dd>{formatRupiah(totals.expenses)}</dd>
+        </div>
+        <div>
+          <dt>Net cash flow</dt>
+          <dd>{formatRupiah(totals.net)}</dd>
+        </div>
+      </dl>
+    </>
   );
 }
 

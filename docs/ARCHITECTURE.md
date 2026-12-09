@@ -37,5 +37,6 @@ For example, the ledger route loads a week's entries through a ledger server fun
 ## UI and verification
 
 - Reuse the app shell, form controls, and status messages once established. Use the same loading, empty, error, and save feedback patterns across features. Use native labels and controls where possible and keep the main flows usable on narrow screens.
+- Keep the shell, shared controls, and basic typography in `apps/web/src/styles.css`. For feature rules, colocate a stylesheet and reference its Vite URL through a React stylesheet link with `precedence` so server-rendered HTML includes it. Use `loadFeatureStyles` in the consuming routes to wait for those resources before client navigation commits. Skip stylesheet fetching during intent preloads.
 - Colocate unit tests with the code they cover using `*.test.ts` or `*.test.tsx`. Put browser flows under `apps/web/e2e/`. Cover business rules and user-visible behavior with the existing test tools.
 - Run the project's type check, lint, and Prettier scripts. During review, check that the change reuses existing conventions and maintains the route, feature, and server boundaries. Update this guide and show the new pattern in code when a deliberate convention change is needed.

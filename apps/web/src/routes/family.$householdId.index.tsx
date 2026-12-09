@@ -1,3 +1,6 @@
+import { loadFeatureStyles } from "../feature-styles";
+import moneyCss from "../features/ledger/money-totals.css?url&no-inline";
+import goalCss from "../features/goals/goal-record.css?url&no-inline";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { WeeklyGoals } from "../features/goals/weekly-goals";
 import { loadWeeklyOverview } from "../features/household/weekly-overview-functions";
@@ -6,6 +9,7 @@ import { MoneyTotals, WeekNavigation } from "../features/ledger/ledger-summary";
 import { TransactionForm } from "../features/ledger/transaction-form";
 
 export const Route = createFileRoute("/family/$householdId/")({
+  beforeLoad: ({ preload }) => loadFeatureStyles([moneyCss, goalCss], preload),
   validateSearch: readWeekSearch,
   loaderDeps: ({ search }) => ({ week: search.week }),
   loader: ({ params, deps }) =>

@@ -1,6 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FormFeedback } from "../../components/form-feedback";
+import { featureStylePrecedence } from "../../feature-styles";
+import goalRecordCss from "./goal-record.css?url&no-inline";
 import { GoalDetails } from "./goal-details";
 import { goalNoteFields, goalStatusLabel } from "./goal-input";
 import { saveGoal } from "./goal-functions";
@@ -48,6 +50,11 @@ export function WeeklyGoals({
 
   return (
     <section className="card">
+      <link
+        rel="stylesheet"
+        href={goalRecordCss}
+        precedence={featureStylePrecedence}
+      />
       <h2>Weekly goals</h2>
       {data.goals.length === 0 && <p>No goals recorded for this week.</p>}
       {records.map(({ key, goal, name, person }) => (

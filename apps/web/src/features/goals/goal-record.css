@@ -1,0 +1,21 @@
+.goal-record {
+  border-top: 1px solid #d5e0d6;
+  padding-block: 0.75rem;
+}
+.goal-record h3 {
+  margin-block: 0.25rem 0.5rem;
+}
+.goal-record details {
+  margin-block: 0.6rem;
+}
+.goal-notes {
+  margin-block: 0.75rem;
+}
+.goal-notes dt {
+  color: #355b49;
+  font-weight: 650;
+}
+.goal-notes dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}

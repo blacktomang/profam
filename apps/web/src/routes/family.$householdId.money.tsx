@@ -1,3 +1,5 @@
+import { loadFeatureStyles } from "../feature-styles";
+import moneyCss from "../features/ledger/money-totals.css?url&no-inline";
 import { createFileRoute } from "@tanstack/react-router";
 import { readWeekSearch } from "../features/ledger/jakarta-week";
 import { loadLedger } from "../features/ledger/ledger-functions";
@@ -5,6 +7,7 @@ import { LedgerList } from "../features/ledger/ledger-list";
 import { MoneyTotals, WeekNavigation } from "../features/ledger/ledger-summary";
 
 export const Route = createFileRoute("/family/$householdId/money")({
+  beforeLoad: ({ preload }) => loadFeatureStyles([moneyCss], preload),
   validateSearch: readWeekSearch,
   loaderDeps: ({ search }) => ({ week: search.week }),
   loader: ({ params, deps }) =>
