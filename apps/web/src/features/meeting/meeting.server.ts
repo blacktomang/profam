@@ -1,4 +1,7 @@
 import "@tanstack/react-start/server-only";
+import { dayjs } from "../../dates";
+import { readMeetingSchedule } from "./meeting-schedule.server";
+import { nextMeeting } from "./meeting-schedule";
 import { requireHousehold } from "../../server/household-access.server";
 import { readGoalsWeek } from "../goals/goals.server";
 import { jakartaToday, jakartaWeek } from "../ledger/jakarta-week";
@@ -23,11 +26,12 @@ export async function loadMeetingForAdult(
   selection?: string,
 ) {
   const { supabase } = await requireHousehold(householdId);
-  const today = jakartaToday();
+  const now = dayjs();
+  const today = jakartaToday(now);
   const current = jakartaWeek(today);
   const selected = jakartaWeek(selection ?? today);
   const week = selected.monday <= current.monday ? selected : current;
-  const [ledger, people, recap, actions] = await Promise.all([
+  const [ledger, people, recap, actions, schedule] = await Promise.all([
     readLedgerWeek(supabase, householdId, week),
     readGoalsWeek(supabase, householdId, week.monday),
     supabase
@@ -45,6 +49,7 @@ export async function loadMeetingForAdult(
       .order("week_start")
       .order("position")
       .returns<ActionRow[]>(),
+    readMeetingSchedule(supabase, householdId),
   ]);
   if (recap.error || actions.error)
     throw new Error("Couldn't load the meeting.");
@@ -58,8 +63,10 @@ export async function loadMeetingForAdult(
     assignee: names.get(action.assigned_to) ?? "Adult",
     done: Boolean(action.completed_at),
   }));
+  const upcoming = schedule && nextMeeting(schedule, now);
   return {
     week,
+    upcoming: upcoming?.label ?? null,
     allowNext: Boolean(week.next && week.next <= current.monday),
     totals: ledger.totals,
     goals: people.goals,

@@ -42,7 +42,7 @@ Example: “Apply to two remote roles.” The member can record “Sent one appl
 
 ### Weekly meeting
 
-The owner can set an optional weekday and time in Family settings. Adults can see the schedule in Family settings.
+The owner can set an optional weekday and time in Family settings. Start a meeting on any day to review the last completed Monday–Sunday week in Asia/Jakarta. The meeting view shows the next scheduled day and time and lets adults choose another week.
 
 Open the selected week and see its shared money summary, goals, and updates in one view. Adults can open a previous week when a meeting slips.
 

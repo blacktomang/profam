@@ -44,6 +44,15 @@ test("owner resends, revokes, and removes an invited adult with current access",
   const saveSchedule = () =>
     scheduling.getByRole("button", { name: "Save meeting schedule" }).click();
   await expect(scheduling.getByText("No meeting schedule yet.")).toBeVisible();
+  await page.getByRole("link", { name: "Weekly meeting" }).click();
+  await expect(
+    page.getByText("No meeting schedule yet.", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Start weekly meeting" }).click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("week"))
+    .toBe(jakartaWeek(jakartaToday()).previous);
+  await page.getByRole("link", { name: "Family settings" }).click();
   await scheduling.getByLabel("Weekly meeting day").selectOption("1");
   await saveSchedule();
   await expect(
@@ -62,6 +71,22 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(
     scheduling.locator("p").getByText("Monday", { exact: true }),
   ).toBeVisible();
+
+  await page.getByRole("link", { name: "Weekly meeting" }).click();
+  await expect(page.getByText(/Next scheduled meeting: Monday/)).toBeVisible();
+  await page.getByRole("button", { name: "Start weekly meeting" }).click();
+  await expect
+    .poll(() => new URL(page.url()).searchParams.get("week"))
+    .toBe(jakartaWeek(jakartaToday()).previous);
+  await page.getByRole("link", { name: "Family settings" }).click();
+  await page.getByLabel("Meeting time in Jakarta").fill("19:00");
+  await page.getByRole("button", { name: "Save meeting schedule" }).click();
+  await expect(page.getByRole("status")).toContainText(
+    "Meeting schedule saved.",
+  );
+  await page.getByRole("link", { name: "Weekly meeting" }).click();
+  await expect(page.getByText(/at 7:00 PM Jakarta time/)).toBeVisible();
+  await page.getByRole("link", { name: "Family settings" }).click();
 
   const send = async (email: string) => {
     await page.getByLabel("Invite an adult by email").fill(email);
@@ -181,7 +206,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
         has: member.getByRole("heading", { name: "Weekly meeting schedule" }),
       })
       .locator("p")
-      .getByText("Monday", { exact: true }),
+      .getByText("Monday at 19:00 Jakarta time", { exact: true }),
   ).toBeVisible();
   await page.goto(`${familyPath}/settings`);
   await expect(

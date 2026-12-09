@@ -1,4 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireHousehold } from "../../server/household-access.server";
+import { householdIdInput } from "../household/household-input";
+import { latestCompletedWeek } from "./meeting-schedule";
 import { householdWeekInput } from "../ledger/jakarta-week";
 import { meetingChange } from "./meeting-input";
 import { changeMeeting, loadMeetingForAdult } from "./meeting.server";
@@ -18,4 +21,11 @@ export const saveMeeting = createServerFn({ method: "POST" })
           message:
             "Enter a recap and complete the description and adult for each action.",
         };
+  });
+
+export const startMeeting = createServerFn({ method: "POST" })
+  .validator(householdIdInput)
+  .handler(async ({ data }) => {
+    await requireHousehold(data);
+    return latestCompletedWeek();
   });

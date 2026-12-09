@@ -7,6 +7,7 @@ import { MoneyTotals, WeekNavigation } from "../ledger/ledger-summary";
 import { saveMeeting, type loadMeeting } from "./meeting-functions";
 import type { MeetingChange, MeetingFeedback } from "./meeting-input";
 import { RecapForm } from "./recap-form";
+import { MeetingStart } from "./meeting-start";
 
 type Meeting = Awaited<ReturnType<typeof loadMeeting>>;
 
@@ -45,6 +46,7 @@ export function MeetingView({
   return (
     <>
       <h1>Weekly meeting</h1>
+      <MeetingStart householdId={householdId} upcoming={meeting.upcoming} />
       <WeekNavigation
         week={meeting.week}
         path={`/family/${householdId}/meeting`}
