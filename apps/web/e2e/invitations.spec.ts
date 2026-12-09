@@ -86,6 +86,19 @@ test("owner resends, revokes, and removes an invited adult with current access",
   );
   await page.getByRole("link", { name: "Weekly meeting" }).click();
   await expect(page.getByText(/at 7:00 PM Jakarta time/)).toBeVisible();
+  const calendar = await page.request.get(`${familyPath}/meeting/calendar.ics`);
+  expect(calendar.headers()["content-type"]).toContain("text/calendar");
+  expect(await calendar.text()).toContain("RRULE:FREQ=WEEKLY");
+  const anonymousCalendar = await browser.newContext({
+    baseURL: "http://127.0.0.1:4173",
+  });
+  const anonymousDownload = await anonymousCalendar.request.get(
+    `${familyPath}/meeting/calendar.ics`,
+  );
+  expect(anonymousDownload.headers()["content-type"] ?? "").not.toContain(
+    "text/calendar",
+  );
+  await anonymousCalendar.close();
   await page.getByRole("link", { name: "Family settings" }).click();
 
   const send = async (email: string) => {
@@ -184,6 +197,8 @@ test("owner resends, revokes, and removes an invited adult with current access",
     local_meeting_time: "19:00",
   });
   expect(scheduleDenied.error?.code).toBe("42501");
+  const privateClaim = await api.rpc("claim_meeting_reminders");
+  expect(privateClaim.error?.code).toBe("42501");
   const forbidden = await api.rpc("issue_invitation", {
     target: familyId,
     address: revokeEmail,

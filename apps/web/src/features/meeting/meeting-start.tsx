@@ -6,9 +6,11 @@ import { startMeeting } from "./meeting-functions";
 export function MeetingStart({
   householdId,
   upcoming,
+  hasCalendar,
 }: {
   householdId: string;
   upcoming: string | null;
+  hasCalendar: boolean;
 }) {
   const navigate = useNavigate();
   const [pending, setPending] = useState(false);
@@ -47,7 +49,15 @@ export function MeetingStart({
         <button type="button" disabled={pending} onClick={start}>
           Start weekly meeting
         </button>
+        {hasCalendar && (
+          <a href={`/family/${householdId}/meeting/calendar.ics`}>
+            Add to calendar
+          </a>
+        )}
       </div>
+      {hasCalendar && (
+        <p>If the schedule changes, replace the event in your calendar.</p>
+      )}
     </section>
   );
 }

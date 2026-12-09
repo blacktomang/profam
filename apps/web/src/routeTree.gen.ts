@@ -14,10 +14,12 @@ import { Route as AccountRouteImport } from './routes/account'
 import { Route as InviteRouteImport } from './routes/invite'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FamilyHouseholdIdRouteImport } from './routes/family.$householdId'
+import { Route as InternalMeetingRemindersRouteImport } from './routes/internal.meeting-reminders'
 import { Route as FamilyHouseholdIdIndexRouteImport } from './routes/family.$householdId.index'
 import { Route as FamilyHouseholdIdMeetingRouteImport } from './routes/family.$householdId.meeting'
 import { Route as FamilyHouseholdIdMoneyRouteImport } from './routes/family.$householdId.money'
 import { Route as FamilyHouseholdIdSettingsRouteImport } from './routes/family.$householdId.settings'
+import { Route as FamilyHouseholdIdMeetingCalendarDoticsRouteImport } from './routes/family.$householdId.meeting.calendar[.]ics'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +46,12 @@ const FamilyHouseholdIdRoute = FamilyHouseholdIdRouteImport.update({
   path: '/family/$householdId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InternalMeetingRemindersRoute =
+  InternalMeetingRemindersRouteImport.update({
+    id: '/internal/meeting-reminders',
+    path: '/internal/meeting-reminders',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FamilyHouseholdIdIndexRoute = FamilyHouseholdIdIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -66,6 +74,12 @@ const FamilyHouseholdIdSettingsRoute =
     path: '/settings',
     getParentRoute: () => FamilyHouseholdIdRoute,
   } as any)
+const FamilyHouseholdIdMeetingCalendarDoticsRoute =
+  FamilyHouseholdIdMeetingCalendarDoticsRouteImport.update({
+    id: '/calendar.ics',
+    path: '/calendar.ics',
+    getParentRoute: () => FamilyHouseholdIdMeetingRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,20 +87,24 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
-  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
+  '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
+  '/family/$householdId/meeting/calendar.ics': typeof FamilyHouseholdIdMeetingCalendarDoticsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/account': typeof AccountRoute
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
-  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
+  '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId': typeof FamilyHouseholdIdIndexRoute
+  '/family/$householdId/meeting/calendar.ics': typeof FamilyHouseholdIdMeetingCalendarDoticsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -95,10 +113,12 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
-  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRoute
+  '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
+  '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
+  '/family/$householdId/meeting/calendar.ics': typeof FamilyHouseholdIdMeetingCalendarDoticsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -108,20 +128,24 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
+    | '/family/$householdId/meeting/calendar.ics'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/account'
     | '/invite'
     | '/auth/callback'
+    | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId'
+    | '/family/$householdId/meeting/calendar.ics'
   id:
     | '__root__'
     | '/'
@@ -129,10 +153,12 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
+    | '/family/$householdId/meeting/calendar.ics'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -141,6 +167,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   FamilyHouseholdIdRoute: typeof FamilyHouseholdIdRouteWithChildren
+  InternalMeetingRemindersRoute: typeof InternalMeetingRemindersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -180,6 +207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/internal/meeting-reminders': {
+      id: '/internal/meeting-reminders'
+      path: '/internal/meeting-reminders'
+      fullPath: '/internal/meeting-reminders'
+      preLoaderRoute: typeof InternalMeetingRemindersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/family/$householdId/': {
       id: '/family/$householdId/'
       path: '/'
@@ -208,18 +242,40 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdSettingsRouteImport
       parentRoute: typeof FamilyHouseholdIdRoute
     }
+    '/family/$householdId/meeting/calendar.ics': {
+      id: '/family/$householdId/meeting/calendar.ics'
+      path: '/calendar.ics'
+      fullPath: '/family/$householdId/meeting/calendar.ics'
+      preLoaderRoute: typeof FamilyHouseholdIdMeetingCalendarDoticsRouteImport
+      parentRoute: typeof FamilyHouseholdIdMeetingRoute
+    }
   }
 }
 
+interface FamilyHouseholdIdMeetingRouteChildren {
+  FamilyHouseholdIdMeetingCalendarDoticsRoute: typeof FamilyHouseholdIdMeetingCalendarDoticsRoute
+}
+
+const FamilyHouseholdIdMeetingRouteChildren: FamilyHouseholdIdMeetingRouteChildren =
+  {
+    FamilyHouseholdIdMeetingCalendarDoticsRoute:
+      FamilyHouseholdIdMeetingCalendarDoticsRoute,
+  }
+
+const FamilyHouseholdIdMeetingRouteWithChildren =
+  FamilyHouseholdIdMeetingRoute._addFileChildren(
+    FamilyHouseholdIdMeetingRouteChildren,
+  )
+
 interface FamilyHouseholdIdRouteChildren {
-  FamilyHouseholdIdMeetingRoute: typeof FamilyHouseholdIdMeetingRoute
+  FamilyHouseholdIdMeetingRoute: typeof FamilyHouseholdIdMeetingRouteWithChildren
   FamilyHouseholdIdMoneyRoute: typeof FamilyHouseholdIdMoneyRoute
   FamilyHouseholdIdSettingsRoute: typeof FamilyHouseholdIdSettingsRoute
   FamilyHouseholdIdIndexRoute: typeof FamilyHouseholdIdIndexRoute
 }
 
 const FamilyHouseholdIdRouteChildren: FamilyHouseholdIdRouteChildren = {
-  FamilyHouseholdIdMeetingRoute: FamilyHouseholdIdMeetingRoute,
+  FamilyHouseholdIdMeetingRoute: FamilyHouseholdIdMeetingRouteWithChildren,
   FamilyHouseholdIdMoneyRoute: FamilyHouseholdIdMoneyRoute,
   FamilyHouseholdIdSettingsRoute: FamilyHouseholdIdSettingsRoute,
   FamilyHouseholdIdIndexRoute: FamilyHouseholdIdIndexRoute,
@@ -234,6 +290,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   FamilyHouseholdIdRoute: FamilyHouseholdIdRouteWithChildren,
+  InternalMeetingRemindersRoute: InternalMeetingRemindersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

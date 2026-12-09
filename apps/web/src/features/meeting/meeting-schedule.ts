@@ -42,3 +42,52 @@ export function nextMeeting(schedule: MeetingSchedule, now = dayjs()) {
     label: `${weekdays[schedule.weekday - 1]}, ${formatCalendarLabel(occurrence)}${schedule.time ? ` at ${occurrence.format("h:mm A")} Jakarta time` : ""}`,
   };
 }
+
+export function meetingCalendar(
+  instant: ReturnType<typeof dayjs>,
+  id: string,
+  link: string,
+  now = dayjs(),
+  invitation?: {
+    method: "REQUEST" | "CANCEL";
+    sender: string;
+    recipient: string;
+    sequence: number;
+  },
+) {
+  const utcStamp = (value: ReturnType<typeof dayjs>) =>
+    value.utc().format("YYYYMMDDTHHmmss[Z]");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Profam//Weekly Meeting//EN",
+    ...(invitation ? [`METHOD:${invitation.method}`] : []),
+    "BEGIN:VEVENT",
+    `UID:${id}@profam`,
+    `DTSTAMP:${utcStamp(now)}`,
+    `DTSTART:${utcStamp(instant)}`,
+    `DTEND:${utcStamp(instant.add(15, "minute"))}`,
+    "RRULE:FREQ=WEEKLY",
+    "SUMMARY:Profam weekly meeting",
+    "CLASS:PRIVATE",
+    ...(invitation
+      ? [
+          `SEQUENCE:${invitation.sequence}`,
+          `ORGANIZER;CN=Profam:mailto:${invitation.sender}`,
+          invitation.method === "REQUEST"
+            ? `ATTENDEE;RSVP=TRUE;PARTSTAT=NEEDS-ACTION:mailto:${invitation.recipient}`
+            : `ATTENDEE:mailto:${invitation.recipient}`,
+          `STATUS:${invitation.method === "REQUEST" ? "CONFIRMED" : "CANCELLED"}`,
+        ]
+      : []),
+    `URL:${link}`,
+    `DESCRIPTION:Open the meeting in Profam.\\n${link}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  return (
+    lines
+      .map((line) => line.match(/.{1,74}/g)?.join("\r\n ") ?? "")
+      .join("\r\n") + "\r\n"
+  );
+}

@@ -46,7 +46,11 @@ export function MeetingView({
   return (
     <>
       <h1>Weekly meeting</h1>
-      <MeetingStart householdId={householdId} upcoming={meeting.upcoming} />
+      <MeetingStart
+        householdId={householdId}
+        upcoming={meeting.upcoming}
+        hasCalendar={meeting.hasCalendar}
+      />
       <WeekNavigation
         week={meeting.week}
         path={`/family/${householdId}/meeting`}

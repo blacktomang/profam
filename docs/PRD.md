@@ -44,6 +44,8 @@ Example: “Apply to two remote roles.” The member can record “Sent one appl
 
 The owner can set an optional weekday and time in Family settings. Start a meeting on any day to review the last completed Monday–Sunday week in Asia/Jakarta. The meeting view shows the next scheduled day and time and lets adults choose another week.
 
+A timed schedule sends each active adult a recurring calendar invitation with RSVP and a meeting link. The calendar provider handles RSVP replies.
+
 Open the selected week and see its shared money summary, goals, and updates in one view. Adults can open a previous week when a meeting slips.
 
 Use three prompts: What came in and went out? What could we save or earn next week? What did each person learn or need help with?

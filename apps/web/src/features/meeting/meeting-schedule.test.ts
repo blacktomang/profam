@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { dayjs } from "../../dates";
-import { latestCompletedWeek, nextMeeting } from "./meeting-schedule";
+import {
+  latestCompletedWeek,
+  meetingCalendar,
+  nextMeeting,
+} from "./meeting-schedule";
 
 describe("weekly meeting scheduling", () => {
   it("opens the completed week based on Jakarta midnight", () => {
@@ -25,5 +29,37 @@ describe("weekly meeting scheduling", () => {
       date: "2026-12-07",
       instant: null,
     });
+  });
+
+  it("generates a recurring invitation with RSVP and a stable cancellation UID", () => {
+    const instant = dayjs.utc("2026-12-07T12:00:00Z");
+    const link = "https://example.test/family/household/meeting";
+    const participants = {
+      sender: "family@example.test",
+      recipient: "member@example.test",
+      sequence: 1,
+    };
+    const invite = meetingCalendar(instant, "household", link, instant, {
+      ...participants,
+      method: "REQUEST",
+    });
+    const cancel = meetingCalendar(instant, "household", link, instant, {
+      ...participants,
+      sequence: 2,
+      method: "CANCEL",
+    });
+    expect(invite).toContain(
+      "DTSTART:20261207T120000Z\r\nDTEND:20261207T121500Z",
+    );
+    expect(invite).toContain("RRULE:FREQ=WEEKLY");
+    expect(invite).toContain("METHOD:REQUEST");
+    expect(invite).toContain(
+      "ATTENDEE;RSVP=TRUE;PARTSTAT=NEEDS-ACTION:mailto:member@example.test",
+    );
+    expect(invite).toContain("ORGANIZER;CN=Profam:mailto:family@example.test");
+    expect(invite).toContain(`URL:${link}`);
+    expect(cancel).toContain("UID:household@profam");
+    expect(cancel).toContain("METHOD:CANCEL");
+    expect(cancel).toContain("SEQUENCE:2");
   });
 });
