@@ -1,6 +1,6 @@
 # Family Web App PRD Confirmed Pilot
 
-The first household pilot centers on a weekly family meeting. Adults sign in, parents can add child profiles, and the family reviews shared income, expenses, and one weekly goal per person before saving a short recap.
+The first household pilot centers on a weekly family meeting. Adults sign in, the owner sets up and assigns child profiles, and the family reviews shared income, expenses, and one weekly goal per person before saving a short recap.
 
 ## Product overview
 
@@ -8,7 +8,7 @@ A private, mobile-friendly web app for one family to keep track of household mon
 
 ## MVP for the family pilot
 
-Onboard adults, track shared money, set one weekly goal per person, and save a short meeting recap. Start with one family workspace, individual adult accounts, manual entries in Indonesian rupiah, and a week running Monday to Sunday in Asia/Jakarta. Parents can add child profiles by display name and record goals with their children during the meeting.
+Onboard adults, track shared money, set one weekly goal per person, and save a short meeting recap. Start with one family workspace, individual adult accounts, manual entries in Indonesian rupiah, and a week running Monday to Sunday in Asia/Jakarta. The owner can add child profiles by display name and assign them to adult members, who can record goals with the children during the meeting.
 
 ### Accounts and invitations
 
@@ -18,7 +18,7 @@ The family owner sends a role-bound email invitation. The invitee can sign up or
 
 An invitation expires after seven days. Resending replaces the previous link. Accepting twice produces one membership. An expired, revoked, or mismatched invite shows how to proceed without exposing any family data.
 
-The owner manages invites and membership. Parents can add and manage child profiles. If a member leaves, the owner can hide their profile from new goals and assignments while keeping their earlier activity visible where it was shared. Active adult members can use the shared ledger and weekly meeting. A child profile has a display name and can have a weekly goal, with no sign-in or financial access.
+The owner manages invites, membership, and child profile assignments. An active adult member may manage a child profile and its weekly goals when assigned to that profile by the owner. If a member leaves, the owner can hide their profile from new goals and assignments while keeping their earlier activity visible where it was shared. Active adult members can use the shared ledger and weekly meeting. A child profile has a display name and can have a weekly goal, with no sign-in or financial access.
 
 ### Shared family ledger
 
@@ -32,7 +32,7 @@ The shared ledger contains entries deliberately recorded as shared. A parent can
 
 ### Weekly goals
 
-Each person can have one family-visible goal per week, with a title and an optional next step. Adults create or update their own goal. A parent can create or update a goal on behalf of a child profile.
+Each person can have one family-visible goal per week, with a title and an optional next step. Adults create or update their own goal. An adult assigned to a child profile can create or update a goal on the child's behalf.
 
 The goal owner can add a short update covering what happened, what they learned, what got in the way, and what help would be useful. Status is planned, in progress, or done. Updates and help requests are optional.
 
