@@ -1,0 +1,38 @@
+:root {
+  font:
+    1rem/1.5 system-ui,
+    sans-serif;
+  background: #f3f6ef;
+  color: #172822;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.shell {
+  width: min(100% - 2rem, 64rem);
+  margin-inline: auto;
+}
+header.shell {
+  padding-block: 1.25rem;
+  color: #244e3c;
+}
+main {
+  padding-bottom: 3rem;
+}
+.card {
+  background: #fff;
+  border: 1px solid #d5e0d6;
+  border-radius: 1rem;
+  padding: clamp(1rem, 4vw, 2.5rem);
+}
+h1 {
+  margin-block: 0 0.5rem;
+  line-height: 1.15;
+  font-size: clamp(2rem, 6vw, 3.5rem);
+}
+p {
+  margin-block: 0.75rem;
+}

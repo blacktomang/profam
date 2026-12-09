@@ -1,18 +1,18 @@
 # Profam tech stack
 
-This is the proposed stack for the family pilot in [the PRD](docs/PRD.md). The repository currently contains product documentation. Implementation, package versions, and provider configuration are pending.
+This is the proposed stack for the family pilot in [the PRD](docs/PRD.md). The web scaffold pins its dependencies in the workspace lockfile. Provider configuration for the pilot is pending.
 Follow the [application code conventions](docs/ARCHITECTURE.md) when implementing this stack.
 
-| Area | Proposed choice | Pilot use |
-| --- | --- | --- |
-| Web app | TanStack Start with React, TypeScript, and Vite | File-based routing, server-rendered pages, and typed server functions in one application |
-| Data | Supabase PostgreSQL with versioned SQL migrations | Family-scoped records, database constraints, and atomic writes |
-| Sign-in | Supabase Auth | Verified adult email accounts, sign-in, and account recovery |
-| Invitation email | Transactional email service, provider open | Deliver role-bound family invitation links. The app tracks expiry, revocation, resend, and acceptance. |
-| Hosting | Vercel | HTTPS for the pilot app and previews with test data |
-| Monorepo | pnpm workspaces | One lockfile and workspace dependencies across apps and shared packages |
-| Tooling | ESLint, Prettier, Vitest, and Playwright | Linting, formatting, application tests, and browser checks |
-| Git hooks | Husky and lint-staged | Run Prettier on staged files automatically before each commit |
+| Area             | Proposed choice                                   | Pilot use                                                                                              |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Web app          | TanStack Start with React, TypeScript, and Vite   | File-based routing, server-rendered pages, and typed server functions in one application               |
+| Data             | Supabase PostgreSQL with versioned SQL migrations | Family-scoped records, database constraints, and atomic writes                                         |
+| Sign-in          | Supabase Auth                                     | Verified adult email accounts, sign-in, and account recovery                                           |
+| Invitation email | Transactional email service, provider open        | Deliver role-bound family invitation links. The app tracks expiry, revocation, resend, and acceptance. |
+| Hosting          | Vercel                                            | HTTPS for the pilot app and previews with test data                                                    |
+| Monorepo         | pnpm workspaces                                   | One lockfile and workspace dependencies across apps and shared packages                                |
+| Tooling          | ESLint, Prettier, Vitest, and Playwright          | Linting, formatting, application tests, and browser checks                                             |
+| Git hooks        | Husky and lint-staged                             | Run Prettier on staged files automatically before each commit                                          |
 
 ## Monorepo layout
 

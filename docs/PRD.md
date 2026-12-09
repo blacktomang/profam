@@ -52,23 +52,23 @@ Save the income and expense totals as discussed alongside the recap. If transact
 
 ## Screens
 
-| Screen | Main action |
-| --- | --- |
-| Sign up and invite acceptance | Create or join the family |
-| This week | Add a transaction or update a goal |
-| Family money | Review or correct entries |
-| Weekly meeting | Discuss the week and save the recap |
-| Family settings | Manage invites, members, and child profiles |
+| Screen                        | Main action                                 |
+| ----------------------------- | ------------------------------------------- |
+| Sign up and invite acceptance | Create or join the family                   |
+| This week                     | Add a transaction or update a goal          |
+| Family money                  | Review or correct entries                   |
+| Weekly meeting                | Discuss the week and save the recap         |
+| Family settings               | Manage invites, members, and child profiles |
 
 ## After the pilot
 
-| Release | Capability | Smallest useful version |
-| --- | --- | --- |
-| Next | Personal finance | Each adult records personal income and expenses. Every entry starts private. The owner can share an individual entry with all active adults in the family as read-only, and can make it private again at any time. Shared entries count only in the owner’s personal ledger. To count a household contribution, record it explicitly in the family ledger. |
-| Next | Routines | Each member has a simple recurring routine with a title, selected days, optional time, and visibility. Adults manage their own routines and child profiles’ routines. Show today and this week. |
-| Next | Monthly and yearly goals | Set a due date, add steps, and post progress, obstacles, and help requests. Keep new goals private until the owner shares them. A weekly goal may link to a monthly or yearly goal. |
-| Later | Anonymous feedback | A signed-in member selects another eligible member and writes a specific observation plus an optional suggestion. Start with signed-in adults as senders and recipients. The recipient can acknowledge, accept, or decline, and can add a follow-up action if accepted. |
-| Later | Feedback in the meeting | Recipients choose whether to bring a takeaway or action into the meeting. The family can review agreed actions and follow up at the next meeting. |
+| Release | Capability               | Smallest useful version                                                                                                                                                                                                                                                                                                                                    |
+| ------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Next    | Personal finance         | Each adult records personal income and expenses. Every entry starts private. The owner can share an individual entry with all active adults in the family as read-only, and can make it private again at any time. Shared entries count only in the owner’s personal ledger. To count a household contribution, record it explicitly in the family ledger. |
+| Next    | Routines                 | Each member has a simple recurring routine with a title, selected days, optional time, and visibility. Adults manage their own routines and child profiles’ routines. Show today and this week.                                                                                                                                                            |
+| Next    | Monthly and yearly goals | Set a due date, add steps, and post progress, obstacles, and help requests. Keep new goals private until the owner shares them. A weekly goal may link to a monthly or yearly goal.                                                                                                                                                                        |
+| Later   | Anonymous feedback       | A signed-in member selects another eligible member and writes a specific observation plus an optional suggestion. Start with signed-in adults as senders and recipients. The recipient can acknowledge, accept, or decline, and can add a follow-up action if accepted.                                                                                    |
+| Later   | Feedback in the meeting  | Recipients choose whether to bring a takeaway or action into the meeting. The family can review agreed actions and follow up at the next meeting.                                                                                                                                                                                                          |
 
 ### Feedback visibility and consent
 

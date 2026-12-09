@@ -1,0 +1,27 @@
+{
+  "name": "profam",
+  "private": true,
+  "packageManager": "pnpm@11.25.0",
+  "engines": {
+    "node": "^24.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @profam/web dev",
+    "build": "pnpm --filter @profam/web build",
+    "start": "pnpm --filter @profam/web start",
+    "typecheck": "pnpm --filter @profam/web typecheck",
+    "lint": "pnpm --filter @profam/web lint",
+    "test": "pnpm --filter @profam/web test",
+    "test:e2e": "pnpm --filter @profam/web test:e2e",
+    "format:check": "prettier --check .",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^16.0.0",
+    "prettier": "^3.8.0"
+  },
+  "lint-staged": {
+    "*.{css,html,js,json,jsx,md,mjs,ts,tsx,yaml,yml}": "prettier --write"
+  }
+}

@@ -11,7 +11,26 @@ Profam is a private, mobile-friendly web app for a household's weekly meeting. T
 
 ## Development
 
-The project is at the planning stage. Start with the [scaffold task](tasks/TODO/001-scaffold-the-app.md), which will add the development and build commands. The planned stack is TanStack Start with React and TypeScript in `apps/web/`, managed by pnpm workspaces, with Supabase for authentication and PostgreSQL.
+Use Node.js 24 and pnpm 11.25.0. Activate the pinned pnpm version with Corepack or install that version with npm.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm dev
+pnpm build
+pnpm start
+```
+
+The development server defaults to port 3000. The production server also defaults to port 3000 and supports the `HOST` and `PORT` environment variables. Use separate ports if running both.
+
+Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm format:check`. Run `pnpm exec playwright install chromium` from `apps/web` to install Chromium, then run `pnpm test:e2e` from the repository root after building. Set `PROFAM_CHROMIUM_PATH` to use an installed Chromium binary.
+
+The install step runs Husky's setup through the root `prepare` script. The pre-commit hook runs Prettier through lint-staged, leaving unstaged edits in your working tree.
+
+### Supabase development
+
+Use a development Supabase project or run a local Supabase stack with the Supabase CLI and Docker. Set the variables in `apps/web/.env.example` for the server process using your development project URL and publishable key. For local development, use the values printed by `supabase status`. Run `supabase init` if the local CLI configuration has not been created, then `supabase start`. Set Auth's site URL and redirect allowlist to your app origin. Keep credentials and local overrides out of Git.
+
+Put schema changes in versioned SQL files under `supabase/migrations/`. Run `supabase migration up --local` against a running local stack, or link a dedicated development project with `supabase link --project-ref PROJECT_REF` and apply the pending migrations using `supabase db push`.
 
 - [Pilot requirements](docs/PRD.md) for product scope and release acceptance.
 - [Tech stack](TECHTACKS.md) for tooling and monorepo layout.
