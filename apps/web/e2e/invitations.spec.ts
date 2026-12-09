@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { password, setupHousehold, signUp } from "./account-helpers";
-import { jakartaToday } from "../src/features/ledger/jakarta-week";
+import { jakartaToday, jakartaWeek } from "../src/features/ledger/jakarta-week";
 import { localMailLink } from "./local-mail";
 
 const inviteMailbox = process.env.PROFAM_INVITE_MAILPIT_URL;
@@ -323,6 +323,129 @@ test("owner resends, revokes, and removes an invited adult with current access",
   page.once("dialog", (dialog) => dialog.accept());
   await expense.getByRole("button", { name: "Delete transaction" }).click();
   await expect(expense).toHaveCount(0);
+  await page.goto(`${familyPath}/settings`);
+  await member.goto(`${familyPath}/settings`);
+  await page.getByRole("link", { name: "This week" }).click();
+  const ownerGoal = page.getByRole("article").filter({
+    has: page.getByRole("heading", { name: "Pilot owner", exact: true }),
+  });
+  await ownerGoal.getByText("Set a goal", { exact: true }).click();
+  await ownerGoal.getByLabel("Goal title").fill("Plan next week's meals");
+  await ownerGoal.getByLabel("Next step (optional)").fill("Check the pantry");
+  await ownerGoal.getByLabel("Status").selectOption("in_progress");
+  await ownerGoal.getByLabel("What happened").fill("We listed the ingredients");
+  await ownerGoal.getByLabel("What we learned").fill("Use what we have first");
+  await ownerGoal
+    .getByLabel("What got in the way")
+    .fill("The list needed quantities");
+  await ownerGoal
+    .getByLabel("Help needed")
+    .fill("Check portions with the family");
+  await ownerGoal.getByRole("button", { name: "Save goal" }).click();
+  await expect(ownerGoal.getByRole("status")).toContainText("Goal saved");
+  await expect(
+    ownerGoal
+      .getByRole("definition")
+      .filter({ hasText: "We listed the ingredients" }),
+  ).toBeVisible();
+
+  await member.getByRole("link", { name: "This week" }).click();
+  const childGoal = member.getByRole("article").filter({
+    has: member.getByRole("heading", { name: "Renamed child", exact: true }),
+  });
+  await childGoal.getByText("Set a goal", { exact: true }).click();
+  await childGoal.getByLabel("Goal title").fill("Choose a book");
+  await childGoal.getByRole("button", { name: "Save goal" }).click();
+  await expect(childGoal.getByRole("status")).toContainText("Goal saved");
+  const source = await api
+    .from("weekly_goals")
+    .select("id,adult_id")
+    .eq("title", "Plan next week's meals")
+    .single();
+  expect(source.error).toBeNull();
+  const deniedGoal = await api.rpc("save_weekly_goal", {
+    target: familyId,
+    goal_week: jakartaWeek(jakartaToday()).monday,
+    adult: source.data!.adult_id,
+    child: null,
+    goal_title: "Cannot overwrite",
+    step: "",
+    goal_state: "done",
+    what_happened: "",
+    what_learned: "",
+    what_blocked: "",
+    requested_help: "",
+  });
+  expect(deniedGoal.error?.code).toBe("42501");
+  const ownerApi = createClient(
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false } },
+  );
+  expect(
+    (await ownerApi.auth.signInWithPassword({ email: ownerEmail, password }))
+      .error,
+  ).toBeNull();
+  const unassignedChildGoal = await ownerApi.rpc("save_weekly_goal", {
+    target: familyId,
+    goal_week: jakartaWeek(jakartaToday()).monday,
+    adult: null,
+    child: child.data!.id,
+    goal_title: "Cannot overwrite child's goal",
+    step: "",
+    goal_state: "done",
+    what_happened: "",
+    what_learned: "",
+    what_blocked: "",
+    requested_help: "",
+  });
+  expect(unassignedChildGoal.error?.code).toBe("42501");
+  const crossFamilyGoal = await outsider.rpc("carry_weekly_goal", {
+    target: familyId,
+    source_goal: source.data!.id,
+    revised_step: "Outside attempt",
+  });
+  expect(crossFamilyGoal.error?.code).toBe("42501");
+
+  await page.reload();
+  await expect(page.getByText("Choose a book", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("article")
+      .filter({
+        has: page.getByRole("heading", { name: "Renamed child", exact: true }),
+      })
+      .getByText("Edit goal", { exact: true }),
+  ).toHaveCount(0);
+  await ownerGoal.getByText("Set again next week", { exact: true }).click();
+  await ownerGoal.getByLabel("Revised next step").fill("Draft a shopping list");
+  await ownerGoal
+    .getByRole("button", { name: "Set goal for next week" })
+    .click();
+  await expect(ownerGoal.getByRole("status")).toContainText(
+    "Goal set for next week",
+  );
+  await ownerGoal
+    .getByRole("button", { name: "Set goal for next week" })
+    .click();
+  await expect(ownerGoal.getByRole("alert")).toContainText(
+    "already has a goal for next week",
+  );
+  await page.getByRole("link", { name: "Next week" }).click();
+  await expect(
+    page.getByText("Next step: Draft a shopping list", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    page
+      .getByRole("definition")
+      .filter({ hasText: "We listed the ingredients" }),
+  ).toHaveCount(0);
+  await page.getByRole("link", { name: "Current week" }).click();
+  await expect(
+    page
+      .getByRole("definition")
+      .filter({ hasText: "We listed the ingredients" }),
+  ).toBeVisible();
   await page.goto(`${familyPath}/settings`);
   await member.goto(`${familyPath}/settings`);
   const departed = page

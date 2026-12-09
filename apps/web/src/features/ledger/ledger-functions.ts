@@ -1,13 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
-import {
-  ledgerChange,
-  ledgerWeekInput,
-  type LedgerFeedback,
-} from "./ledger-input";
+import { householdWeekInput } from "./jakarta-week";
+import { ledgerChange, type LedgerFeedback } from "./ledger-input";
 import { changeLedger, loadLedgerForAdult } from "./ledger.server";
 
 export const loadLedger = createServerFn()
-  .validator(ledgerWeekInput)
+  .validator(householdWeekInput)
   .handler(({ data }) => loadLedgerForAdult(data.householdId, data.week));
 
 export const saveLedger = createServerFn({ method: "POST" })

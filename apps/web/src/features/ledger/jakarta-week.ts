@@ -1,8 +1,13 @@
 import { z } from "zod";
+import { householdIdInput } from "../household/household-input";
 
 export const calendarDate = z.iso
   .date()
   .refine((value) => !value.startsWith("0000"), "Choose a valid date.");
+export const householdWeekInput = z.object({
+  householdId: householdIdInput,
+  week: calendarDate.optional(),
+});
 const dateInJakarta = new Intl.DateTimeFormat("en-CA", {
   timeZone: "Asia/Jakarta",
   year: "numeric",

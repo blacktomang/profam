@@ -2,10 +2,6 @@ import { z } from "zod";
 import { householdIdInput } from "../household/household-input";
 import { calendarDate } from "./jakarta-week";
 
-export const ledgerWeekInput = z.object({
-  householdId: householdIdInput,
-  week: calendarDate.optional(),
-});
 const entryFields = {
   kind: z.enum(["income", "expense"]),
   amount: z
