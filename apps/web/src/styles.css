@@ -136,3 +136,27 @@ a {
 .family-nav a[aria-current="page"] {
   font-weight: 750;
 }
+
+.money-totals {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+}
+.money-totals div {
+  background: #f3f6ef;
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+}
+.money-totals dt {
+  color: #355b49;
+}
+.money-totals dd {
+  margin: 0;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+summary {
+  cursor: pointer;
+  color: #244e3c;
+}

@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { password, setupHousehold, signUp } from "./account-helpers";
+import { jakartaToday } from "../src/features/ledger/jakarta-week";
 import { localMailLink } from "./local-mail";
 
 const inviteMailbox = process.env.PROFAM_INVITE_MAILPIT_URL;
@@ -222,6 +223,108 @@ test("owner resends, revokes, and removes an invited adult with current access",
     .selectOption({ label: "Pilot member" });
   await renamed.getByRole("button", { name: "Save assignment" }).click();
   await expect(renamed).toContainText("Assigned to Pilot member");
+  await page.getByRole("link", { name: "This week" }).click();
+  await expect(page.getByLabel("Date", { exact: true })).toHaveValue(
+    jakartaToday(),
+  );
+  await page.getByLabel("Type", { exact: true }).selectOption("income");
+  await page.getByLabel("Label", { exact: true }).fill("Pilot income");
+  await page.getByLabel("Rupiah amount", { exact: true }).fill("1.5");
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(
+    page.getByText("Enter a positive whole-rupiah amount.", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Label", { exact: true })).toHaveValue(
+    "Pilot income",
+  );
+  await page.getByLabel("Rupiah amount", { exact: true }).fill("12000");
+  let lostResponse = false;
+  await page.route("**/_serverFn/**", async (route) => {
+    if (!lostResponse && route.request().method() === "POST") {
+      lostResponse = true;
+      const response = await route.fetch();
+      expect(response.ok()).toBe(true);
+      await route.abort("connectionreset");
+      return;
+    }
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Couldn't confirm the save",
+  );
+  await page.unroute("**/_serverFn/**");
+  await page.reload();
+  await expect(page.getByLabel("Label", { exact: true })).toHaveValue(
+    "Pilot income",
+  );
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByRole("status")).toContainText("already saved");
+  await page.getByLabel("Type", { exact: true }).selectOption("expense");
+  await page.getByLabel("Label", { exact: true }).fill("Pilot expense");
+  await page.getByLabel("Rupiah amount", { exact: true }).fill("2000");
+  await page.getByRole("button", { name: "Add transaction" }).click();
+  await expect(page.getByRole("status")).toContainText("Transaction added");
+
+  await page.getByRole("link", { name: "Family money" }).click();
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "Pilot income" }),
+  ).toHaveCount(1);
+  await expect(page.getByText(/Rp\s*10[.,]000/)).toBeVisible();
+  const ledgerPath = `${familyPath}/money`;
+  await member.goto(ledgerPath);
+  await expect(member.getByText(/Rp\s*10[.,]000/)).toBeVisible();
+  await expect(
+    member.getByRole("button", { name: "Delete transaction" }),
+  ).toHaveCount(0);
+  const entry = await api
+    .from("shared_transactions")
+    .select("id")
+    .eq("label", "Pilot income")
+    .single();
+  expect(entry.error).toBeNull();
+  const otherHouseholdDelete = await outsider.rpc("delete_transaction", {
+    target: familyId,
+    entry: entry.data!.id,
+  });
+  expect(otherHouseholdDelete.error?.code).toBe("42501");
+  expect(
+    (
+      await outsider
+        .from("shared_transactions")
+        .select("id")
+        .eq("household_id", familyId)
+    ).data,
+  ).toEqual([]);
+  const nonCreatorDelete = await api.rpc("delete_transaction", {
+    target: familyId,
+    entry: entry.data!.id,
+  });
+  expect(nonCreatorDelete.data).toBe(false);
+
+  const income = page.getByRole("listitem").filter({ hasText: "Pilot income" });
+  await income.getByText("Correct transaction", { exact: true }).click();
+  await income.getByLabel("Rupiah amount", { exact: true }).fill("15000");
+  await income.getByRole("button", { name: "Save correction" }).click();
+  await expect(income.getByRole("status")).toContainText(
+    "Transaction corrected",
+  );
+  await member.reload();
+  await expect(member.getByText(/Rp\s*13[.,]000/)).toBeVisible();
+  await member.getByRole("link", { name: "Previous week" }).click();
+  await expect(member.getByText("No transactions in this week.")).toBeVisible();
+
+  const expense = page
+    .getByRole("listitem")
+    .filter({ hasText: "Pilot expense" });
+  page.once("dialog", (dialog) => dialog.dismiss());
+  await expense.getByRole("button", { name: "Delete transaction" }).click();
+  await expect(expense).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
+  await expense.getByRole("button", { name: "Delete transaction" }).click();
+  await expect(expense).toHaveCount(0);
+  await page.goto(`${familyPath}/settings`);
+  await member.goto(`${familyPath}/settings`);
   const departed = page
     .locator("section")
     .filter({ has: page.getByRole("heading", { name: "Adults", exact: true }) })

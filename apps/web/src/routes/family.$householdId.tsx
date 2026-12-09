@@ -27,6 +27,9 @@ function FamilyLayout() {
         >
           This week
         </Link>
+        <Link to="/family/$householdId/money" params={{ householdId }}>
+          Family money
+        </Link>
         <Link to="/family/$householdId/settings" params={{ householdId }}>
           Family settings
         </Link>

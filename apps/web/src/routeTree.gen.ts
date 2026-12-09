@@ -15,6 +15,7 @@ import { Route as InviteRouteImport } from './routes/invite'
 import { Route as AuthCallbackRouteImport } from './routes/auth.callback'
 import { Route as FamilyHouseholdIdRouteImport } from './routes/family.$householdId'
 import { Route as FamilyHouseholdIdIndexRouteImport } from './routes/family.$householdId.index'
+import { Route as FamilyHouseholdIdMoneyRouteImport } from './routes/family.$householdId.money'
 import { Route as FamilyHouseholdIdSettingsRouteImport } from './routes/family.$householdId.settings'
 
 const IndexRoute = IndexRouteImport.update({
@@ -47,6 +48,11 @@ const FamilyHouseholdIdIndexRoute = FamilyHouseholdIdIndexRouteImport.update({
   path: '/',
   getParentRoute: () => FamilyHouseholdIdRoute,
 } as any)
+const FamilyHouseholdIdMoneyRoute = FamilyHouseholdIdMoneyRouteImport.update({
+  id: '/money',
+  path: '/money',
+  getParentRoute: () => FamilyHouseholdIdRoute,
+} as any)
 const FamilyHouseholdIdSettingsRoute =
   FamilyHouseholdIdSettingsRouteImport.update({
     id: '/settings',
@@ -60,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/account': typeof AccountRoute
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
+  '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId': typeof FamilyHouseholdIdIndexRoute
 }
@@ -78,6 +86,7 @@ export interface FileRoutesById {
   '/invite': typeof InviteRoute
   '/auth/callback': typeof AuthCallbackRoute
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
+  '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
 }
@@ -89,6 +98,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
   fileRoutesByTo: FileRoutesByTo
@@ -97,6 +107,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/invite'
     | '/auth/callback'
+    | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId'
   id:
@@ -106,6 +117,7 @@ export interface FileRouteTypes {
     | '/invite'
     | '/auth/callback'
     | '/family/$householdId'
+    | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
   fileRoutesById: FileRoutesById
@@ -162,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdIndexRouteImport
       parentRoute: typeof FamilyHouseholdIdRoute
     }
+    '/family/$householdId/money': {
+      id: '/family/$householdId/money'
+      path: '/money'
+      fullPath: '/family/$householdId/money'
+      preLoaderRoute: typeof FamilyHouseholdIdMoneyRouteImport
+      parentRoute: typeof FamilyHouseholdIdRoute
+    }
     '/family/$householdId/settings': {
       id: '/family/$householdId/settings'
       path: '/settings'
@@ -173,11 +192,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface FamilyHouseholdIdRouteChildren {
+  FamilyHouseholdIdMoneyRoute: typeof FamilyHouseholdIdMoneyRoute
   FamilyHouseholdIdSettingsRoute: typeof FamilyHouseholdIdSettingsRoute
   FamilyHouseholdIdIndexRoute: typeof FamilyHouseholdIdIndexRoute
 }
 
 const FamilyHouseholdIdRouteChildren: FamilyHouseholdIdRouteChildren = {
+  FamilyHouseholdIdMoneyRoute: FamilyHouseholdIdMoneyRoute,
   FamilyHouseholdIdSettingsRoute: FamilyHouseholdIdSettingsRoute,
   FamilyHouseholdIdIndexRoute: FamilyHouseholdIdIndexRoute,
 }
