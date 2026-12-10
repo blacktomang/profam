@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useHydrated } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FieldError, FormFeedback } from "../../components/form-feedback";
 import type { z } from "zod";
@@ -27,6 +27,7 @@ export function AccountForm({
 }) {
   const [feedback, setFeedback] = useState<AccountFeedback>();
   const [pending, setPending] = useState(false);
+  const hydrated = useHydrated();
   const { email, password } = feedback?.fields ?? {};
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -67,7 +68,7 @@ export function AccountForm({
       {expired && (
         <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
       )}
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         {mode !== "reset" && mode !== "verify" && (
           <label>
             Email
@@ -99,7 +100,7 @@ export function AccountForm({
           </label>
         )}
         {feedback && <FormFeedback {...feedback} />}
-        <button disabled={pending}>
+        <button disabled={!hydrated || pending}>
           {pending ? "Submitting…" : titles[mode]}
         </button>
       </form>

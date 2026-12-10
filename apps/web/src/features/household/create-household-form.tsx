@@ -1,10 +1,11 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useHydrated, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FieldError, FormFeedback } from "../../components/form-feedback";
 import { createHousehold } from "./household-functions";
 
 export function CreateHouseholdForm() {
   const navigate = useNavigate();
+  const hydrated = useHydrated();
   const [feedback, setFeedback] = useState<{
     message: string;
     fields?: Partial<Record<"name" | "ownerName", string[]>>;
@@ -38,7 +39,7 @@ export function CreateHouseholdForm() {
   return (
     <section className="card compact">
       <h1>Create your household</h1>
-      <form onSubmit={submit}>
+      <form method="post" onSubmit={submit}>
         <label>
           Household name
           <input
@@ -63,7 +64,7 @@ export function CreateHouseholdForm() {
           <FieldError id="owner-error" errors={ownerName} />
         </label>
         {feedback && <FormFeedback {...feedback} />}
-        <button disabled={pending}>
+        <button disabled={!hydrated || pending}>
           {pending ? "Creating…" : "Create household"}
         </button>
       </form>

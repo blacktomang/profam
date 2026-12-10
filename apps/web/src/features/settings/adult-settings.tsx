@@ -1,4 +1,4 @@
-import { useRouter } from "@tanstack/react-router";
+import { useHydrated, useRouter } from "@tanstack/react-router";
 import { useRef, useState, type FormEvent } from "react";
 import { formatInvitationDeadline } from "../../dates";
 import { FormFeedback } from "../../components/form-feedback";
@@ -13,6 +13,7 @@ export function AdultSettings({
   settings: Awaited<ReturnType<typeof loadSettings>>;
 }) {
   const router = useRouter();
+  const hydrated = useHydrated();
   const [feedback, setFeedback] = useState<SettingsFeedback>();
   const [pending, setPending] = useState(false);
 
@@ -151,12 +152,12 @@ export function AdultSettings({
               Cancel invitation
             </button>
           </dialog>
-          <form onSubmit={invite}>
+          <form method="post" onSubmit={invite}>
             <label>
               Invite an adult by email
               <input type="email" name="email" required maxLength={254} />
             </label>
-            <button disabled={pending}>Send invitation</button>
+            <button disabled={!hydrated || pending}>Send invitation</button>
           </form>
           {settings.invitations.length === 0 ? (
             <p>No invitations yet.</p>

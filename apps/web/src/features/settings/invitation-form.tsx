@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useHydrated, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FormFeedback } from "../../components/form-feedback";
 import { acceptInvitation } from "./settings-functions";
@@ -13,6 +13,7 @@ export function InvitationForm({
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   const navigate = useNavigate();
+  const hydrated = useHydrated();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,13 +49,13 @@ export function InvitationForm({
         </p>
       ) : signedIn ? (
         <>
-          <form onSubmit={submit}>
+          <form method="post" onSubmit={submit}>
             <label>
               Your display name
               <input name="name" autoComplete="name" maxLength={80} required />
             </label>
             {message && <FormFeedback message={message} />}
-            <button disabled={pending}>
+            <button disabled={!hydrated || pending}>
               {pending ? "Joining…" : "Accept invitation"}
             </button>
           </form>
