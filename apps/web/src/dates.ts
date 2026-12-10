@@ -28,3 +28,10 @@ export function formatCalendarLabel(date: Dayjs) {
 export function formatJakartaTimestamp(timestamp: string) {
   return formatCalendarLabel(dayjs.utc(timestamp).tz(jakartaTimeZone));
 }
+
+export function formatInvitationDeadline(timestamp: string) {
+  return dayjs
+    .utc(timestamp)
+    .tz(jakartaTimeZone)
+    .format("D MMM YYYY [at] HH:mm:ss [WIB]");
+}

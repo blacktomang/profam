@@ -42,7 +42,7 @@ Set `AUTH_RECOVERY_SECRET` to a server-only random value of at least 32 characte
 
 For the production-build account check, start local Supabase with email confirmation and its mail catcher enabled. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ORIGIN=http://127.0.0.1:4173`, and `PROFAM_MAILPIT_URL=http://127.0.0.1:54324` in the shell. Allow `http://127.0.0.1:4173/auth/callback` in local Auth and use dummy accounts only.
 
-Family invitation emails use SMTP. Set `INVITE_FROM_EMAIL` to your verified sender and provide the SMTP host, port, credentials, and security mode. Use `starttls` with a provider's STARTTLS submission port or `tls` with an implicit TLS port. Local development can use `local` with a loopback Mailpit SMTP listener and no credentials. For the invitation browser scenario, set `PROFAM_INVITE_MAILPIT_URL` to the Mailpit HTTP address that receives the invitation mail.
+Family invitation emails use SMTP. Set the server-only `INVITATION_DELIVERY_SERVICE_ROLE_KEY` to a Supabase service-role credential so only the mail server can record a definite rejection and unlock a five-minute retry. Set `INVITE_FROM_EMAIL` to your verified sender and provide the SMTP host, port, credentials, and security mode. Use `starttls` with a provider's STARTTLS submission port or `tls` with an implicit TLS port. Local development can use `local` with a loopback Mailpit SMTP listener and no credentials. For the invitation browser scenario, set `PROFAM_INVITE_MAILPIT_URL` to the Mailpit HTTP address that receives the invitation mail.
 
 ### Weekly meeting calendar emails
 
