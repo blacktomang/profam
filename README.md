@@ -26,6 +26,12 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm format:check`. Run `pn
 
 The install step runs Husky's setup through the root `prepare` script. The pre-commit hook runs Prettier through lint-staged, leaving unstaged edits in your working tree.
 
+### Deploy the web app on Cloudflare Workers
+
+Connect the repository in Workers Builds and use the repository root, Node.js 24, and pnpm 11.25.0. Set the build command to `NITRO_PRESET=cloudflare-module pnpm build` and the deploy command to `npx wrangler@4 deploy --config apps/web/.output/server/wrangler.json`. Nitro generates the Worker entry point and static asset configuration together.
+
+Use [the environment example](apps/web/.env.example) for the Worker's runtime variables and secrets. Set `APP_ORIGIN` to the public HTTPS Worker URL or custom domain and use that origin in Supabase Auth. Store service-role keys, SMTP credentials, and the optional cron bearer secret as encrypted Worker secrets. Use a verified SMTP provider that accepts TLS on port 465. Check signup and an invitation to a dummy recipient on the deployed Worker before enabling pilot mail.
+
 ### Supabase development
 
 Use a development Supabase project or run a local Supabase stack with the Supabase CLI and Docker. Set the variables in `apps/web/.env.example` for the server process using your development project URL and publishable key. For local development, use the values printed by `supabase status`. Run `supabase init` if the local CLI configuration has not been created, then `supabase start`. Set Auth's site URL and redirect allowlist to your app origin. Keep credentials and local overrides out of Git.

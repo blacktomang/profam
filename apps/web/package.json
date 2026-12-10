@@ -34,6 +34,7 @@
     "nitro": "3.0.261103-rc",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.0.0",
+    "unenv": "2.0.0-rc.25",
     "vite": "^8.0.0",
     "vitest": "^4.1.0"
   }
