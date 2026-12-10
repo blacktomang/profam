@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only";
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { z } from "zod";
-import { dayjs } from "../../dates";
+import { dayjs, formatInvitationDeadline } from "../../dates";
 import {
   requireAdult,
   requireHousehold,
@@ -13,7 +13,10 @@ import {
 import { verifiedAdult } from "../../server/household-access.server";
 import { readMeetingSchedule } from "../meeting/meeting-schedule.server";
 import { readChildProfiles } from "../children/child-profiles.server";
-import { invitationMailer } from "./invitation-mail.server";
+import {
+  invitationMailer,
+  recordRejectedInvitation,
+} from "./invitation-mail.server";
 import type {
   acceptance,
   settingsMutation,
@@ -34,6 +37,7 @@ type Invitation = {
   expires_at: string;
   accepted_at: string | null;
   revoked_at: string | null;
+  failed_at: string | null;
 };
 
 export async function readSettings(householdId: string) {
@@ -49,7 +53,7 @@ export async function readSettings(householdId: string) {
     isOwner
       ? supabase
           .from("invitations")
-          .select("id,email,expires_at,accepted_at,revoked_at")
+          .select("id,email,expires_at,accepted_at,revoked_at,failed_at")
           .eq("household_id", householdId)
           .order("created_at", { ascending: false })
           .returns<Invitation[]>()
@@ -72,11 +76,13 @@ export async function readSettings(householdId: string) {
       expiresAt: invite.expires_at,
       status: invite.accepted_at
         ? ("Accepted" as const)
-        : invite.revoked_at
-          ? ("Revoked" as const)
-          : dayjs.utc(invite.expires_at).diff(now) <= 0
-            ? ("Expired" as const)
-            : ("Pending" as const),
+        : invite.failed_at
+          ? ("Delivery failed" as const)
+          : invite.revoked_at
+            ? ("Canceled" as const)
+            : dayjs.utc(invite.expires_at).diff(now) <= 0
+              ? ("Expired" as const)
+              : ("Pending" as const),
     })),
   };
 }
@@ -100,33 +106,56 @@ export async function changeSettings(
           "Invitation email is not configured. Ask the household owner to check the mail settings.",
       };
     const token = randomBytes(32).toString("hex");
+    const receipt = randomUUID();
     const { data: result, error } = await supabase
       .rpc("issue_invitation", {
         target: data.householdId,
         address: data.operation === "send" ? data.email : null,
         digest: digest(token),
+        receipt,
         replacement: data.operation === "resend" ? data.id : null,
       })
-      .single<{ email: string }>();
-    if (error?.code === "23505")
-      return {
-        message:
-          "An invitation already exists for this address. Resend it from the list.",
-      };
+      .single<{ status: string; email: string; deadline: string }>();
     if (error || !result)
       return {
         message:
           "Couldn't create the invitation. Refresh family settings and try again.",
       };
-    try {
-      if (await deliver(result.email, token))
-        return { success: true, message: "Invitation sent." };
-    } catch {
-      // The invitation stays available to resend with a fresh link.
+    if (result.status === "member")
+      return { message: "Already a member of this household." };
+    if (result.status === "quota" || result.status === "cooldown") {
+      const reason =
+        result.status === "quota"
+          ? "Household invitation limit reached."
+          : "Invitation cooldown is active.";
+      return {
+        message:
+          reason +
+          " You can send again at " +
+          formatInvitationDeadline(result.deadline) +
+          ".",
+      };
+    }
+    if (result.status !== "issued")
+      return { message: "Enter one valid email address." };
+    const outcome = await deliver(result.email, token);
+    if (outcome === "sent")
+      return { success: true, message: "Invitation sent." };
+    if (outcome === "rejected") {
+      const retryAt = await recordRejectedInvitation(data.householdId, receipt);
+      if (retryAt)
+        return {
+          message:
+            "Delivery failed. Retry at " +
+            formatInvitationDeadline(retryAt) +
+            ".",
+        };
     }
     return {
       message:
-        "Invitation saved. Email delivery failed. Resend it from the list.",
+        "Delivery could not be confirmed. Check the recipient’s inbox. You can send again at " +
+        formatInvitationDeadline(result.deadline) +
+        ".",
     };
   }
 
@@ -141,13 +170,20 @@ export async function changeSettings(
           person: data.id,
           operation: data.operation,
         });
-  if (response.error || response.data !== true)
+  if (!response.error && response.data === "already_joined")
+    return {
+      message: "Already joined. Use Remove adult to remove this member.",
+    };
+  if (
+    response.error ||
+    (response.data !== true && response.data !== "canceled")
+  )
     return {
       message:
         "Couldn't save this change. Refresh family settings and try again.",
     };
   const messages = {
-    revoke: "Invitation revoked.",
+    revoke: "Invitation canceled.",
     remove: "Adult removed. Their shared history is still available.",
     hide: "Departed adult hidden from new goals and assignments.",
     show: "Departed adult shown in family settings.",

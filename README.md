@@ -26,6 +26,12 @@ Run `pnpm typecheck`, `pnpm lint`, `pnpm test`, and `pnpm format:check`. Run `pn
 
 The install step runs Husky's setup through the root `prepare` script. The pre-commit hook runs Prettier through lint-staged, leaving unstaged edits in your working tree.
 
+### Deploy the web app on Cloudflare Workers
+
+Connect the repository in Workers Builds and use the repository root, Node.js 24, and pnpm 11.25.0. Set the build command to `NITRO_PRESET=cloudflare-module pnpm build` and the deploy command to `npx wrangler@4 deploy --config apps/web/.output/server/wrangler.json`. Nitro generates the Worker entry point and static asset configuration together.
+
+Use [the environment example](apps/web/.env.example) for the Worker's runtime variables and secrets. Set `APP_ORIGIN` to the public HTTPS Worker URL or custom domain and use that origin in Supabase Auth. Store service-role keys, SMTP credentials, and the optional cron bearer secret as encrypted Worker secrets. Use a verified SMTP provider that accepts TLS on port 465. Check signup and an invitation to a dummy recipient on the deployed Worker before enabling pilot mail.
+
 ### Supabase development
 
 Use a development Supabase project or run a local Supabase stack with the Supabase CLI and Docker. Set the variables in `apps/web/.env.example` for the server process using your development project URL and publishable key. For local development, use the values printed by `supabase status`. Run `supabase init` if the local CLI configuration has not been created, then `supabase start`. Set Auth's site URL and redirect allowlist to your app origin. Keep credentials and local overrides out of Git.
@@ -38,11 +44,11 @@ Put schema changes in versioned SQL files under `supabase/migrations/`. Run `sup
 - [MVP backlog](tasks/TODO/) and [task workflow](tasks/README.md) for implementation, review, and testing.
 - [Contributor and agent instructions](AGENTS.md) for verification and commit conventions.
 
-Set `AUTH_RECOVERY_SECRET` to a server-only random value of at least 32 characters (for example, from `openssl rand -hex 32`). Enable email confirmations for development and add `/auth/callback` on the exact `APP_ORIGIN` to Supabase's redirect allowlist. The default Supabase email templates use PKCE and must be opened in the browser that requested the link. A project that requires cross-device confirmation can use a token-hash template pointing to `{{ .SiteURL }}/auth/callback?type=email&token_hash={{ .TokenHash }}` for sign-up and `type=recovery` for password recovery. If an invited adult confirms through a fixed template URL, they can reopen their original invitation after confirmation.
+Enable email confirmations and add the exact HTTPS callback path on `APP_ORIGIN` to the Supabase Auth redirect allowlist. In Auth email templates, install [Confirm signup](supabase/templates/confirmation.html) and [Reset password](supabase/templates/recovery.html). Both link directly to the app so opening a message or previewing its link leaves the token usable. Explicit confirmation or a successful password reset signs this browser out and shows a login button. The callback preserves household invitations. Older PKCE links without a flow parameter require a fresh email.
 
 For the production-build account check, start local Supabase with email confirmation and its mail catcher enabled. Set `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `APP_ORIGIN=http://127.0.0.1:4173`, and `PROFAM_MAILPIT_URL=http://127.0.0.1:54324` in the shell. Allow `http://127.0.0.1:4173/auth/callback` in local Auth and use dummy accounts only.
 
-Family invitation emails use SMTP. Set `INVITE_FROM_EMAIL` to your verified sender and provide the SMTP host, port, credentials, and security mode. Use `starttls` with a provider's STARTTLS submission port or `tls` with an implicit TLS port. Local development can use `local` with a loopback Mailpit SMTP listener and no credentials. For the invitation browser scenario, set `PROFAM_INVITE_MAILPIT_URL` to the Mailpit HTTP address that receives the invitation mail.
+Family invitation emails use SMTP. Set the server-only `INVITATION_DELIVERY_SERVICE_ROLE_KEY` to a Supabase service-role credential so only the mail server can record a definite rejection and unlock a five-minute retry. Set `INVITE_FROM_EMAIL` to your verified sender and provide the SMTP host, port, credentials, and security mode. Use `starttls` with a provider's STARTTLS submission port or `tls` with an implicit TLS port. Local development can use `local` with a loopback Mailpit SMTP listener and no credentials. For the invitation browser scenario, set `PROFAM_INVITE_MAILPIT_URL` to the Mailpit HTTP address that receives the invitation mail.
 
 ### Weekly meeting calendar emails
 

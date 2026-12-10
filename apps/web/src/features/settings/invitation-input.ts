@@ -6,7 +6,15 @@ export const invitationEmail = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email("Enter a valid email address.").max(254));
+  .max(254)
+  .regex(
+    /^[a-z0-9_+'-]+([.][a-z0-9_+'-]+)*@([a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?[.])+[a-z]{2,63}$/,
+    "Enter one valid email address.",
+  )
+  .refine(
+    (value) => value.split("@")[0].length <= 64,
+    "Enter one valid email address.",
+  );
 export const acceptance = z.object({
   token: invitationToken,
   name: personName,

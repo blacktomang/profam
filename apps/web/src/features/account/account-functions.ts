@@ -10,7 +10,11 @@ export const submitAccount = createServerFn({ method: "POST" })
     if (!result.success) {
       return {
         message: "Check the highlighted fields.",
-        fields: result.error.flatten().fieldErrors,
+        fields: Object.fromEntries(
+          Object.entries(result.error.flatten().fieldErrors).filter(
+            ([field]) => field === "email" || field === "password",
+          ),
+        ),
       };
     }
     return updateAccount(result.data);

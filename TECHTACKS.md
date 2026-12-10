@@ -10,7 +10,7 @@ Follow the [application code conventions](docs/ARCHITECTURE.md) when implementin
 | Sign-in          | Supabase Auth                                     | Verified adult email accounts, sign-in, and account recovery                                           |
 | Invitation email | Transactional email service, provider open        | Deliver role-bound family invitation links. The app tracks expiry, revocation, resend, and acceptance. |
 | Dates and time   | Day.js with UTC, Timezone, and IsoWeek plugins    | Date validation and formatting, Jakarta calendar weeks, and expiry checks                              |
-| Hosting          | Vercel                                            | HTTPS for the pilot app and previews with test data                                                    |
+| Hosting          | Cloudflare Workers                                | HTTPS for the pilot app and previews with test data                                                    |
 | Monorepo         | pnpm workspaces                                   | One lockfile and workspace dependencies across apps and shared packages                                |
 | Tooling          | ESLint, Prettier, Vitest, and Playwright          | Linting, formatting, application tests, and browser checks                                             |
 | Git hooks        | Husky and lint-staged                             | Run Prettier on staged files automatically before each commit                                          |

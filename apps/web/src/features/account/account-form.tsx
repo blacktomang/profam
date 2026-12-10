@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FieldError, FormFeedback } from "../../components/form-feedback";
+import type { z } from "zod";
+import type { emailProof } from "./account-input";
 import { submitAccount } from "./account-functions";
 import type { AccountFeedback, AccountMode } from "./account-input";
 
@@ -8,16 +10,19 @@ const titles: Record<AccountMode, string> = {
   signin: "Sign in",
   signup: "Create an account",
   forgot: "Get a password reset link",
+  verify: "Verify email",
   reset: "Set a new password",
 };
 
 export function AccountForm({
   mode,
   expired,
+  proof,
   invite,
 }: {
   mode: AccountMode;
   expired: boolean;
+  proof?: z.infer<typeof emailProof>;
   invite?: string;
 }) {
   const [feedback, setFeedback] = useState<AccountFeedback>();
@@ -32,12 +37,19 @@ export function AccountForm({
       const result = await submitAccount({
         data: {
           mode,
+          proof,
           invite,
           email: form.get("email"),
           password: form.get("password"),
         },
       });
       setFeedback(result);
+      if (result.success && (mode === "verify" || mode === "reset"))
+        window.location.replace(
+          "/account?completed=" +
+            mode +
+            (invite ? "&invite=" + encodeURIComponent(invite) : ""),
+        );
       if (result.navigate)
         window.location.assign(
           invite ? `/invite?token=${encodeURIComponent(invite)}` : "/",
@@ -56,7 +68,7 @@ export function AccountForm({
         <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
       )}
       <form onSubmit={submit}>
-        {mode !== "reset" && (
+        {mode !== "reset" && mode !== "verify" && (
           <label>
             Email
             <input
@@ -70,7 +82,7 @@ export function AccountForm({
             <FieldError id="account-email-error" errors={email} />
           </label>
         )}
-        {mode !== "forgot" && (
+        {mode !== "forgot" && mode !== "verify" && (
           <label>
             Password
             <input

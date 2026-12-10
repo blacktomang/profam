@@ -27,3 +27,8 @@ test-results/
 # Logs and OS files
 *.log
 .DS_Store
+
+# Cloudflare local state and secret overrides
+.wrangler/
+.dev.vars
+.dev.vars.*
