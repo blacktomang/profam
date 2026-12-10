@@ -1,7 +1,12 @@
 import { createHash } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { password, setupHousehold, signUp } from "./account-helpers";
+import {
+  password,
+  verifyAndLogin,
+  setupHousehold,
+  signUp,
+} from "./account-helpers";
 import { jakartaToday, jakartaWeek } from "../src/features/ledger/jakarta-week";
 import { localMailLink } from "./local-mail";
 
@@ -30,6 +35,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
 
   await signUp(page, ownerEmail);
   await page.goto(await localMailLink(ownerEmail, confirmation));
+  await verifyAndLogin(page, ownerEmail);
   await setupHousehold(page, family, "Pilot owner");
   const familyPath = new URL(page.url()).pathname.replace(/\/$/, "");
   const familyId = familyPath.split("/").pop()!;
@@ -163,6 +169,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
     .getAttribute("href");
   await signUp(member, memberEmail, signupPath!);
   await member.goto(await localMailLink(memberEmail, confirmation));
+  await verifyAndLogin(member, memberEmail);
   await expect(
     member.getByRole("heading", { name: "Join a household" }),
   ).toBeVisible();
@@ -193,6 +200,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
   });
   await signUp(revokedAdult, revokeEmail);
   await revokedAdult.goto(await localMailLink(revokeEmail, confirmation));
+  await verifyAndLogin(revokedAdult, revokeEmail);
   await revokedAdult.goto(revoked);
   await accept(revokedAdult, "Revoked recipient");
   await expect(revokedAdult.getByRole("alert")).toContainText("fresh link");

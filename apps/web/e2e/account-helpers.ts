@@ -35,3 +35,15 @@ export async function setupHousehold(
   await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
   await expect(page.getByText(name, { exact: true })).toBeVisible();
 }
+
+export async function verifyAndLogin(page: Page, email: string) {
+  await page.getByRole("button", { name: "Verify email" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Email verified" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Go to login" }).click();
+  await page.getByLabel("Email", { exact: true }).fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL((url) => url.pathname !== "/account");
+}

@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AccountForm } from "../features/account/account-form";
 import {
   accountMode,
+  emailProof,
   type AccountMode,
 } from "../features/account/account-input";
 
@@ -10,20 +11,61 @@ import { invitationToken } from "../features/settings/invitation-input";
 export const Route = createFileRoute("/account")({
   validateSearch: (
     search: Record<string, unknown>,
-  ): { mode?: AccountMode; link?: "expired"; invite?: string } => ({
+  ): {
+    completed?: "verify" | "reset";
+    mode?: AccountMode;
+    link?: "expired";
+    invite?: string;
+    kind?: "signup" | "email" | "recovery" | "code";
+    token?: string;
+  } => ({
+    completed:
+      search.completed === "verify" || search.completed === "reset"
+        ? search.completed
+        : undefined,
+    ...emailProof.safeParse(search).data,
     mode: accountMode.safeParse(search.mode).data,
     link: search.link === "expired" ? "expired" : undefined,
     invite: invitationToken.safeParse(search.invite).data,
+  }),
+  headers: () => ({
+    "Cache-Control": "private, no-store",
+    "Referrer-Policy": "no-referrer",
   }),
   head: () => ({ meta: [{ name: "referrer", content: "no-referrer" }] }),
   component: Account,
 });
 
 function Account() {
-  const { mode = "signin", link, invite } = Route.useSearch();
+  const {
+    mode = "signin",
+    link,
+    invite,
+    kind,
+    token,
+    completed,
+  } = Route.useSearch();
+  if (completed)
+    return (
+      <section className="card compact">
+        <h1>
+          {completed === "verify" ? "Email verified" : "Password updated"}
+        </h1>
+        <a
+          href={
+            invite
+              ? "/account?invite=" + encodeURIComponent(invite)
+              : "/account"
+          }
+        >
+          Go to login
+        </a>
+      </section>
+    );
   return (
     <AccountForm
-      key={mode}
+      key={[mode, kind, token].join("/")}
+      proof={kind && token ? { kind, token } : undefined}
       mode={mode}
       expired={link === "expired"}
       invite={invite}

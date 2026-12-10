@@ -2,23 +2,23 @@ import "@tanstack/react-start/server-only";
 import type { z } from "zod";
 import {
   appOrigin,
+  clearBrowserSession,
   hasSupabaseConfig,
   requestSupabase,
 } from "../../server/supabase.server";
-import { verifiedAdult } from "../../server/household-access.server";
 import type { AccountFeedback, credentials } from "./account-input";
-import {
-  clearRecovery,
-  hasRecoveryConfig,
-  hasRecoveryProof,
-} from "./recovery.server";
-
 export async function updateAccount(
   data: z.infer<typeof credentials>,
 ): Promise<AccountFeedback> {
   if (!hasSupabaseConfig()) return { message: "Sign-in is not configured." };
-  const supabase = requestSupabase();
+  const supabase = requestSupabase(
+    data.mode === "signin" ? "session" : "email-link",
+  );
   const callback = new URL("/auth/callback", appOrigin());
+  callback.searchParams.set(
+    "flow",
+    data.mode === "forgot" ? "recovery" : "signup",
+  );
   if (data.invite) callback.searchParams.set("invite", data.invite);
 
   switch (data.mode) {
@@ -47,8 +47,6 @@ export async function updateAccount(
       return { message: "Signed in.", success: true, navigate: true };
     }
     case "forgot": {
-      if (!hasRecoveryConfig())
-        return { message: "Password recovery is not configured." };
       const { error } = await supabase.auth.resetPasswordForEmail(data.email, {
         redirectTo: callback.toString(),
       });
@@ -60,22 +58,49 @@ export async function updateAccount(
         success: true,
       };
     }
+    case "verify":
     case "reset": {
-      if (
-        !(await verifiedAdult(supabase)) ||
-        !(await hasRecoveryProof(supabase))
-      )
-        return { message: "Request a fresh password reset link." };
-      const { error } = await supabase.auth.updateUser({
-        password: data.password,
-      });
-      if (error)
-        return {
-          message:
-            "Couldn't save the password. Try a different password or request a fresh link.",
-        };
-      clearRecovery();
-      return { message: "Password saved.", success: true, navigate: true };
+      const reset = data.mode === "reset";
+      const invalid = {
+        message: reset
+          ? "Request a fresh password reset link."
+          : "Request a fresh verification link.",
+      };
+      if (!data.proof) return invalid;
+      const { kind, token } = data.proof;
+      if (kind === "code") {
+        const result = await supabase.auth.exchangeCodeForSession(token);
+        if (
+          result.error ||
+          !result.data.session ||
+          ("redirectType" in result.data &&
+            result.data.redirectType === "recovery") !== reset
+        )
+          return invalid;
+      } else {
+        if ((kind === "recovery") !== reset) return invalid;
+        const result = await supabase.auth.verifyOtp({
+          token_hash: token,
+          type: kind,
+        });
+        if (result.error || !result.data.session) return invalid;
+      }
+      if (data.mode === "reset") {
+        const { error } = await supabase.auth.updateUser({
+          password: data.password,
+        });
+        if (error)
+          return {
+            message:
+              "Couldn't update the password. Request a fresh reset link and try again.",
+          };
+      }
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      await clearBrowserSession();
+      return {
+        message: reset ? "Password updated" : "Email verified",
+        success: true,
+      };
     }
   }
 }

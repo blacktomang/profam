@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { setupHousehold, signUp } from "./account-helpers";
+import { verifyAndLogin, setupHousehold, signUp } from "./account-helpers";
 import { localMailLink } from "./local-mail";
 
 const featureStyles = /\/(?:meeting|money-totals|goal-record)-[^/]+\.css$/;
@@ -20,6 +20,7 @@ test("feature styles accompany server HTML and load before client navigation pai
   await page.goto(
     await localMailLink(email, /Confirm (your signup|your email)/i),
   );
+  await verifyAndLogin(page, email);
   await setupHousehold(page, "CSS pilot", "CSS owner");
   const family = new URL(page.url()).pathname.replace(/\/$/, "");
   await page.getByRole("link", { name: "Weekly meeting" }).click();
