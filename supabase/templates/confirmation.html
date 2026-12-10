@@ -1,6 +1,93 @@
-<h1>Verify your Profam email</h1>
-<p>
-  <a href="{{ .RedirectTo }}&amp;type=signup&amp;token_hash={{ .TokenHash }}"
-    >Review and verify email</a
-  >
-</p>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+  </head>
+  <body style="margin: 0; padding: 0; background-color: #f7f4f0">
+    <table
+      role="presentation"
+      width="100%"
+      cellspacing="0"
+      cellpadding="0"
+      style="background-color: #f7f4f0"
+    >
+      <tr>
+        <td align="center" style="padding: 32px 16px">
+          <!--[if mso]><table role="presentation" width="560" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+          <table
+            role="presentation"
+            width="100%"
+            cellspacing="0"
+            cellpadding="0"
+            style="
+              max-width: 560px;
+              font-family: Arial, sans-serif;
+              color: #292332;
+            "
+          >
+            <tr>
+              <td
+                style="
+                  padding: 16px 24px;
+                  background-color: #e8e4f2;
+                  border-top: 4px solid #f1c56e;
+                  border-radius: 12px 12px 0 0;
+                  font-size: 19px;
+                  line-height: 26px;
+                  font-weight: bold;
+                  color: #362641;
+                "
+              >
+                Profam
+              </td>
+            </tr>
+            <tr>
+              <td
+                style="
+                  padding: 24px;
+                  background-color: #ffffff;
+                  border-radius: 0 0 12px 12px;
+                "
+              >
+                <h1
+                  style="margin: 0 0 20px; font-size: 28px; line-height: 34px"
+                >
+                  Verify your Profam email
+                </h1>
+                <table role="presentation" cellspacing="0" cellpadding="0">
+                  <tr>
+                    <td
+                      style="
+                        background-color: #362641;
+                        border-radius: 8px;
+                        mso-padding-alt: 12px 18px;
+                      "
+                    >
+                      <a
+                        href="{{ .RedirectTo }}&amp;type=signup&amp;token_hash={{ .TokenHash }}"
+                        style="
+                          display: inline-block;
+                          padding: 12px 18px;
+                          color: #ffffff;
+                          font-size: 16px;
+                          line-height: 22px;
+                          font-weight: bold;
+                          text-decoration: none;
+                          mso-padding-alt: 0;
+                        "
+                      >
+                        Review and verify email
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+          <!--[if mso]></td></tr></table><![endif]-->
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { dayjs, formatJakartaTimestamp, jakartaTimeZone } from "../../dates";
+import { profamEmail } from "../../server/profam-email.server";
 import { appOrigin } from "../../server/supabase.server";
 import { transactionalMailer } from "../../server/transactional-mail.server";
 import { meetingCalendar } from "./meeting-schedule";
@@ -88,17 +89,20 @@ export async function dispatchMeetingReminders(request: Request) {
         const link = new URL(`/family/${household_id}/meeting`, appOrigin());
         const time = dayjs.utc(meeting_at).tz(jakartaTimeZone).format("h:mm A");
         try {
-          const method = kind === "calendar-cancel" ? "CANCEL" : "REQUEST";
+          const cancelled = kind === "calendar-cancel";
+          const method = cancelled ? "CANCEL" : "REQUEST";
+          const subject = cancelled
+            ? "Profam weekly meeting cancelled"
+            : "Profam weekly meeting invitation";
+          const body = cancelled
+            ? "The recurring Profam meeting schedule was cleared."
+            : `Your weekly meeting is on ${formatJakartaTimestamp(meeting_at)} at ${time} Jakarta time.`;
+          const action = "Open Profam";
           const sent = await send({
             to: email,
-            subject:
-              method === "CANCEL"
-                ? "Profam weekly meeting cancelled"
-                : "Profam weekly meeting invitation",
-            text:
-              method === "CANCEL"
-                ? `The recurring Profam meeting schedule was cleared.\n\nOpen Profam: ${link}`
-                : `Your weekly meeting is on ${formatJakartaTimestamp(meeting_at)} at ${time} Jakarta time.\n\nOpen Profam: ${link}`,
+            subject,
+            text: `${body}\n\n${action}: ${link}`,
+            html: profamEmail({ title: subject, body, action, link }),
             icalEvent: {
               method,
               content: meetingCalendar(

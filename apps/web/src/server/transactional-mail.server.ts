@@ -41,6 +41,7 @@ export function transactionalMailer() {
     to: string;
     subject: string;
     text: string;
+    html: string;
     icalEvent?: { method: "REQUEST" | "CANCEL"; content: string };
   }) => {
     const result = await transport.sendMail({ from, ...message });
