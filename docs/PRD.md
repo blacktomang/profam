@@ -16,7 +16,7 @@ The first adult signs up, verifies their email, and creates the family workspace
 
 The family owner sends a role-bound email invitation. The invitee can sign up or sign in and accept with the matching verified address. The owner can see pending and accepted invitations, resend an expired invitation, revoke a pending one, and remove a member.
 
-An invitation expires after seven days. Resending replaces the previous link. Accepting twice produces one membership. An expired, revoked, or mismatched invite shows how to proceed without exposing any family data.
+An invitation expires after seven days. An owner can send a fresh invitation after expiry. Canceling disables the link immediately and preserves the cooldown for that address. Family settings confirms the recipient and the Jakarta deadline before cancellation. Removing an adult ends membership and invalidates outstanding links. Accepting twice produces one membership. An expired, revoked, or mismatched invite shows how to proceed without exposing any family data.
 
 The owner manages invites, membership, and child profile assignments. An active adult member may manage a child profile and its weekly goals when assigned to that profile by the owner. If a member leaves, the owner can hide their profile from new goals and assignments while keeping their earlier activity visible where it was shared. Active adult members can use the shared ledger and weekly meeting. A child profile has a display name and can have a weekly goal, with no sign-in or financial access.
 

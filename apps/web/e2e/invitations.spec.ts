@@ -119,21 +119,30 @@ test("owner resends, revokes, and removes an invited adult with current access",
     .filter({ hasText: memberEmail })
     .getByRole("button", { name: "Resend" })
     .click();
-  const replacement = await localMailLink(
-    memberEmail,
-    notice,
-    inviteMailbox,
-    first,
-  );
+  await expect(page.getByRole("alert")).toContainText("cooldown");
+  const search = new URL("/api/v1/search", inviteMailbox);
+  search.searchParams.set("query", "to:" + memberEmail);
+  const inbox = await fetch(search).then((response) => response.json());
+  expect(
+    inbox.messages.filter((mail: { Subject: string }) =>
+      notice.test(mail.Subject),
+    ),
+  ).toHaveLength(1);
+  const replacement = first;
   const revoked = await send(revokeEmail);
-  await page
-    .getByRole("listitem")
-    .filter({ hasText: revokeEmail })
-    .getByRole("button", { name: "Revoke" })
-    .click();
+  const row = page.getByRole("listitem").filter({ hasText: revokeEmail });
+  await row.getByRole("button", { name: "Cancel invitation" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(revokeEmail);
+  await expect(dialog).toContainText("WIB");
   await expect(
-    page.getByRole("listitem").filter({ hasText: revokeEmail }),
-  ).toContainText("Revoked");
+    dialog.getByRole("button", { name: "Keep invitation" }),
+  ).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(row).toContainText("Pending");
+  await row.getByRole("button", { name: "Cancel invitation" }).click();
+  await dialog.getByRole("button", { name: "Cancel invitation" }).click();
+  await expect(row).toContainText("Canceled");
 
   await page.goto(replacement);
   await accept(page, "Wrong account");
@@ -157,9 +166,6 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(
     member.getByRole("heading", { name: "Join a household" }),
   ).toBeVisible();
-  await member.goto(first);
-  await accept(member, "Pilot member");
-  await expect(member.getByRole("alert")).toContainText("fresh link");
   await member.goto(replacement);
   await accept(member, "Pilot member");
   await expect(member.getByText(family, { exact: true })).toBeVisible();
@@ -203,6 +209,8 @@ test("owner resends, revokes, and removes an invited adult with current access",
     target: familyId,
     address: revokeEmail,
     digest: "1".repeat(64),
+    replacement: null,
+    receipt: crypto.randomUUID(),
   });
   expect(forbidden.error?.code).toBe("42501");
   await member.getByRole("link", { name: "Family settings" }).click();

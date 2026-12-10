@@ -1,6 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
-import { formatJakartaTimestamp } from "../../dates";
+import { useRef, useState, type FormEvent } from "react";
+import { formatInvitationDeadline } from "../../dates";
 import { FormFeedback } from "../../components/form-feedback";
 import type { SettingsAction, SettingsFeedback } from "./invitation-input";
 import { saveSettings, type loadSettings } from "./settings-functions";
@@ -15,6 +15,10 @@ export function AdultSettings({
   const router = useRouter();
   const [feedback, setFeedback] = useState<SettingsFeedback>();
   const [pending, setPending] = useState(false);
+
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [cancelTarget, setCancelTarget] =
+    useState<(typeof settings.invitations)[number]>();
 
   async function change(action: SettingsAction) {
     setPending(true);
@@ -114,6 +118,39 @@ export function AdultSettings({
       {settings.isOwner && (
         <section className="card">
           <h2>Invitations</h2>
+          <dialog ref={dialog} aria-labelledby="cancel-invite-title">
+            <h3 id="cancel-invite-title">
+              Cancel invitation to {cancelTarget?.email}?
+            </h3>
+            <p>
+              The link will stop working immediately. You can invite this
+              address again at{" "}
+              {cancelTarget && formatInvitationDeadline(cancelTarget.expiresAt)}
+              .
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => dialog.current?.close()}
+            >
+              Keep invitation
+            </button>
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                dialog.current?.close();
+                if (cancelTarget)
+                  void change({
+                    operation: "revoke",
+                    householdId,
+                    id: cancelTarget.id,
+                  });
+              }}
+            >
+              Cancel invitation
+            </button>
+          </dialog>
           <form onSubmit={invite}>
             <label>
               Invite an adult by email
@@ -131,10 +168,15 @@ export function AdultSettings({
                   <span>
                     {invitation.status}
                     {invitation.status === "Pending" &&
-                      ` · Expires ${formatJakartaTimestamp(invitation.expiresAt)}`}
+                      ` · Expires ${formatInvitationDeadline(invitation.expiresAt)}`}
+                    {(invitation.status === "Canceled" ||
+                      invitation.status === "Delivery failed") &&
+                      " · Eligible again " +
+                        formatInvitationDeadline(invitation.expiresAt)}
                   </span>
                   {(invitation.status === "Pending" ||
-                    invitation.status === "Expired") && (
+                    invitation.status === "Expired" ||
+                    invitation.status === "Delivery failed") && (
                     <div className="links">
                       <button
                         type="button"
@@ -150,20 +192,19 @@ export function AdultSettings({
                       >
                         Resend
                       </button>
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={pending}
-                        onClick={() =>
-                          change({
-                            operation: "revoke",
-                            householdId,
-                            id: invitation.id,
-                          })
-                        }
-                      >
-                        Revoke
-                      </button>
+                      {invitation.status === "Pending" && (
+                        <button
+                          type="button"
+                          className="secondary"
+                          disabled={pending}
+                          onClick={() => {
+                            setCancelTarget(invitation);
+                            dialog.current?.showModal();
+                          }}
+                        >
+                          Cancel invitation
+                        </button>
+                      )}
                     </div>
                   )}
                 </li>

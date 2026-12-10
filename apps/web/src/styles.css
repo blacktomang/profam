@@ -141,3 +141,8 @@ summary {
   cursor: pointer;
   color: #244e3c;
 }
+
+dialog {
+  max-width: min(28rem, 92vw);
+  overflow-wrap: anywhere;
+}
