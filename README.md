@@ -34,7 +34,9 @@ Use [the environment example](apps/web/.env.example) for the Worker's runtime va
 
 ### Supabase development
 
-With Docker running, use `pnpm dev:local` from the repository root to start Supabase and the app together. Open [127.0.0.1:3000](http://127.0.0.1:3000). The script creates the local Supabase configuration on the first run and passes the local API URL and publishable key directly to the app. The first run downloads the Supabase container images.
+With Docker running, use `pnpm dev:local` from the repository root to start Supabase and the app together. Open [Profam](http://127.0.0.1:3000) and [Mailpit](http://127.0.0.1:54324). Sign up with a dummy address such as `adult@example.test` and use the links in Mailpit to verify the account, accept an invitation, or reset a password. Local Auth and household invitations both deliver to Mailpit. The app launcher supplies the local Supabase and SMTP settings automatically.
+
+The first run downloads the Supabase container images. If the local stack was already running when the configuration changed, run `pnpm exec supabase stop` once before starting it again to apply the new settings. Stopping the stack preserves its data.
 
 Use `pnpm db:start` to start Supabase alone or `pnpm exec supabase stop` to stop it. To develop against a separate Supabase project, set the variables in `apps/web/.env.example`, configure Auth's site URL and redirect allowlist, and use `pnpm dev`. Keep credentials and local overrides out of Git.
 

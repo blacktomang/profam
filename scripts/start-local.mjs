@@ -1,11 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { existsSync } from "node:fs";
-
-const configFiles = [
-  "supabase/config.jsonc",
-  "supabase/config.json",
-  "supabase/config.toml",
-];
 
 function run(command, options) {
   const { error, status, stdout } = spawnSync(command, {
@@ -18,10 +11,14 @@ function run(command, options) {
   return stdout;
 }
 
-if (!configFiles.some((file) => existsSync(file))) run("supabase init");
-run("supabase start");
+const withApp = process.argv.includes("--with-app");
+run("supabase start", {
+  env: withApp
+    ? { ...process.env, SUPABASE_AUTH_EMAIL_SMTP_ENABLED: "false" }
+    : process.env,
+});
 
-if (process.argv.includes("--with-app")) {
+if (withApp) {
   const status = run("supabase status --output json", {
     encoding: "utf8",
     stdio: ["ignore", "pipe", "inherit"],
@@ -34,10 +31,10 @@ if (process.argv.includes("--with-app")) {
     process.exit(1);
   }
 
-  const { API_URL, PUBLISHABLE_KEY } = connection;
-  if (!API_URL || !PUBLISHABLE_KEY) {
+  const { API_URL, PUBLISHABLE_KEY, SERVICE_ROLE_KEY } = connection ?? {};
+  if (!API_URL || !PUBLISHABLE_KEY || !SERVICE_ROLE_KEY) {
     console.error(
-      "Local Supabase did not report its API URL and publishable key.",
+      "Local Supabase did not report its API URL and required keys.",
     );
     process.exit(1);
   }
@@ -48,6 +45,13 @@ if (process.argv.includes("--with-app")) {
       SUPABASE_URL: API_URL,
       SUPABASE_PUBLISHABLE_KEY: PUBLISHABLE_KEY,
       APP_ORIGIN: "http://127.0.0.1:3000",
+      INVITATION_DELIVERY_SERVICE_ROLE_KEY: SERVICE_ROLE_KEY,
+      INVITE_FROM_EMAIL: "profam@example.test",
+      INVITE_SMTP_HOST: "127.0.0.1",
+      INVITE_SMTP_PORT: "54325",
+      INVITE_SMTP_SECURITY: "local",
+      INVITE_SMTP_USER: "",
+      INVITE_SMTP_PASSWORD: "",
     },
   });
 }

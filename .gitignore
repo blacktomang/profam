@@ -16,7 +16,6 @@ dist/
 /supabase/.gitignore
 /supabase/config.toml
 /supabase/config.json
-/supabase/config.jsonc
 .vercel/
 .turbo/
 **/supabase/.temp/
