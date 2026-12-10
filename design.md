@@ -2,24 +2,27 @@
 
 Profam helps adults prepare for their household's weekly conversation. Each screen leads with the week or decision at hand and keeps the relevant actions close to the records.
 
+## Hallmark Dose
+
+Profam uses Hallmark's light Dose direction. Warm paper grounds the app, translucent mint panels hold the weekly overview, and green marks the main actions. A shallow raised edge gives the controls the feel of a physical button. Profam uses this treatment for household money, goals, and recaps.
+
 ## Palette
 
-| Name       | Hex       | Use                                              |
-| ---------- | --------- | ------------------------------------------------ |
-| Blackberry | `#362641` | App header, selected navigation, primary buttons |
-| Ink        | `#292332` | Main text and financial figures                  |
-| Oat        | `#F7F4F0` | App and email background                         |
-| Warm white | `#FFFCF9` | Forms and record surfaces                        |
-| Lilac      | `#E8E4F2` | Overview panels and message context              |
-| Honey      | `#F1C56E` | The net cash flow figure and small accents       |
-| Muted ink  | `#635969` | Secondary text                                   |
+| Name            | Hex       | Use                              |
+| --------------- | --------- | -------------------------------- |
+| Warm paper      | `#FAF7EF` | App and email backgrounds        |
+| Green-black ink | `#0C1C16` | Main text and headings           |
+| Dose green      | `#007948` | Primary actions and links        |
+| Soft mint       | `#D4F0E0` | Summary panels and email headers |
+| Mint            | `#A9E8C6` | Net cash flow and selection      |
+| Muted ink       | `#54655D` | Secondary text                   |
 
 ## Type and layout
 
-The app uses Aptos, Segoe UI, and system fallbacks. Money uses tabular digits with room for whole rupiah amounts. A top bar, four household tabs, and a single reading column anchor the mobile layouts. Wider screens place related records and actions side by side.
+Use Schibsted Grotesk for headings and Instrument Sans for body text and controls. Both fonts are served with the app. Use tabular digits for rupiah amounts. A top bar and four household tabs anchor the mobile layout. Wider screens place related records and actions side by side.
 
-Use a filled blackberry button for the primary action, an outlined surface for secondary actions, and underlined text for links. Keep keyboard focus visible and give touch controls at least 44 pixels of height. Use explicit text alongside feedback colors. The layout has no decorative animation.
+Use a green button for the primary action, a quiet raised surface for secondary actions, and underlined text for links. Keep keyboard focus visible and give touch controls at least 44 pixels of height. Use explicit text alongside status colors. The paper texture and surfaces are static.
 
 ## Exports
 
-[Web tokens](apps/web/src/tokens.css) define the palette, type, and shared dimensions. Email templates repeat the relevant colors inline for client compatibility.
+[Web tokens](apps/web/src/tokens.css) define the palette in OKLCH. The email templates use sRGB equivalents inline and a system font so messages can render without loading web fonts.

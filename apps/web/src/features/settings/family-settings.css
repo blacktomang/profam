@@ -1,4 +1,4 @@
-/* Hallmark · redesign: full · shape: app screen · theme: custom · signature: member and invitation register */
+/* Hallmark · redesign: full · shape: app screen · theme: Dose · signature: member and invitation register */
 /* Critique: group changes with their records, and make pending invitations easy to scan. */
 .settings-meta {
   display: flex;
@@ -12,13 +12,13 @@
 .settings-invite-status {
   color: var(--color-ink);
   background: var(--color-tint);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-tag);
   padding: 0.125rem 0.5rem;
   font-weight: 600;
 }
 
 .settings-invite-status[data-pending="true"] {
-  background: var(--color-honey);
+  background: var(--color-neutral-soft);
 }
 
 .settings-child-controls {

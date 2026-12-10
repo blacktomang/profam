@@ -1,26 +1,39 @@
-/* Hallmark · Profam · theme: custom · shape: app screen */
+/* Hallmark · Profam · theme: Dose (by request) · dose: white · shape: app screen */
+/* Hallmark critique · Use the soft mint for reading and green for actions. */
 :root {
-  --color-paper: #f7f4f0;
-  --color-surface: #fffcf9;
-  --color-ink: #292332;
-  --color-muted: #635969;
-  --color-accent: #362641;
-  --color-accent-hover: #51395f;
-  --color-accent-active: #261930;
-  --color-accent-ink: #fffcf9;
-  --color-tint: #e8e4f2;
-  --color-honey: #f1c56e;
-  --color-line: #d9cfdc;
-  --color-control-line: #83768a;
-  --color-focus: #79386c;
+  --color-paper: oklch(97.6% 0.011 88);
+  --color-surface: oklch(99.4% 0.008 84);
+  --color-ink: oklch(21% 0.025 170);
+  --color-muted: oklch(49% 0.024 165);
+  --color-accent: oklch(50% 0.13 160);
+  --color-accent-hover: oklch(42% 0.11 162);
+  --color-accent-active: oklch(37% 0.095 162);
+  --color-accent-ink: oklch(99% 0.006 160);
+  --color-tint: oklch(93% 0.036 160);
+  --color-highlight: oklch(88% 0.08 160);
+  --color-neutral-soft: oklch(93% 0.014 88);
+  --color-line: oklch(86.5% 0.022 140);
+  --color-control-line: oklch(58% 0.024 165);
+  --color-focus: oklch(45% 0.14 160);
   --color-error: #8e2f3c;
   --color-error-surface: #f8e5e5;
-  --color-success: #285446;
-  --color-success-surface: #e4efe9;
-  --color-backdrop: rgb(41 35 50 / 55%);
-  --font-body: "Aptos", "Segoe UI", system-ui, sans-serif;
+  --color-success: var(--color-accent-hover);
+  --color-success-surface: var(--color-tint);
+  --color-backdrop: oklch(21% 0.025 170 / 55%);
+  --color-glint: oklch(99.4% 0.008 84 / 78%);
+  --color-shade: oklch(34% 0.07 165 / 16%);
+  --font-display:
+    "Schibsted Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
   --radius-control: 0.625rem;
-  --radius-panel: 1rem;
+  --radius-panel: 0.875rem;
+  --radius-tag: 999px;
+  --shadow-surface:
+    0 1px 2px var(--color-shade), 0 20px 36px -28px var(--color-shade);
+  --shadow-tray:
+    inset 0 1px 0 var(--color-glint),
+    inset 0 -18px 28px -30px var(--color-shade);
+  --texture-paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.86' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23f)' opacity='.065'/%3E%3C/svg%3E");
   --size-container: 70rem;
   --space-layout: clamp(1rem, 3vw, 2rem);
 }

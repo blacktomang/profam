@@ -19,7 +19,8 @@
   border: 0;
   border-radius: var(--radius-control);
   padding: 1rem;
-  background: var(--color-honey);
+  background: var(--color-highlight);
+  box-shadow: var(--shadow-tray);
 }
 
 .money-totals dt {
@@ -38,8 +39,8 @@
 }
 
 .money-totals div:first-child dd {
+  color: var(--color-accent-hover);
   font-size: 1.75rem;
-  letter-spacing: -0.035em;
 }
 
 @media (min-width: 44rem) {

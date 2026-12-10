@@ -1,13 +1,12 @@
 import "@tanstack/react-start/server-only";
 
 const colors = {
-  canvas: "#F7F4F0",
-  banner: "#E8E4F2",
-  accent: "#F1C56E",
-  ink: "#292332",
-  action: "#362641",
-  surface: "#FFFFFF",
-  muted: "#635969",
+  canvas: "#faf7ef",
+  banner: "#d4f0e0",
+  ink: "#0c1c16",
+  action: "#007948",
+  surface: "#fffdf7",
+  muted: "#54655d",
 };
 
 function escapeHtml(value: string) {
@@ -44,19 +43,19 @@ export function profamEmail({
           <!--[if mso]><table role="presentation" width="560" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 560px; font-family: Arial, sans-serif; color: ${colors.ink}">
             <tr>
-              <td style="padding: 16px 24px; background-color: ${colors.banner}; border-top: 4px solid ${colors.accent}; border-radius: 12px 12px 0 0; font-size: 19px; line-height: 26px; font-weight: bold; color: ${colors.action}">
+              <td style="padding: 16px 24px; background-color: ${colors.banner}; border-top: 3px solid ${colors.action}; border-radius: 14px 14px 0 0; font-size: 19px; line-height: 26px; font-weight: bold; color: ${colors.action}">
                 Profam
               </td>
             </tr>
             <tr>
-              <td style="padding: 24px; background-color: ${colors.surface}; border-radius: 0 0 12px 12px">
+              <td style="padding: 24px; background-color: ${colors.surface}; border-radius: 0 0 14px 14px">
                 <h1 style="margin: 0 0 20px; font-size: 28px; line-height: 34px">
                   ${escapeHtml(title)}
                 </h1>
                 <p style="margin: 0 0 24px; color: ${colors.muted}; font-size: 16px; line-height: 24px">${escapeHtml(body)}</p>
                 <table role="presentation" cellspacing="0" cellpadding="0">
                   <tr>
-                    <td style="background-color: ${colors.action}; border-radius: 8px; mso-padding-alt: 12px 18px">
+                    <td style="background-color: ${colors.action}; border-radius: 10px; mso-padding-alt: 12px 18px">
                       <a href="${escapeHtml(link.href)}" style="display: inline-block; padding: 12px 18px; color: ${colors.surface}; font-size: 16px; line-height: 22px; font-weight: bold; text-decoration: none; mso-padding-alt: 0">
                         ${escapeHtml(action)}
                       </a>
