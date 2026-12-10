@@ -47,19 +47,24 @@ function Account() {
   } = Route.useSearch();
   if (completed)
     return (
-      <section className="card compact">
-        <h1>
-          {completed === "verify" ? "Email verified" : "Password updated"}
-        </h1>
-        <a
-          href={
-            invite
-              ? "/account?invite=" + encodeURIComponent(invite)
-              : "/account"
-          }
-        >
-          Go to login
-        </a>
+      <section className="entry-layout">
+        <div className="entry-heading">
+          <h1>
+            {completed === "verify" ? "Email verified" : "Password updated"}
+          </h1>
+        </div>
+        <div className="entry-content">
+          <a
+            className="button"
+            href={
+              invite
+                ? "/account?invite=" + encodeURIComponent(invite)
+                : "/account"
+            }
+          >
+            Go to login
+          </a>
+        </div>
       </section>
     );
   return (

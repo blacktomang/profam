@@ -18,8 +18,11 @@ function FamilyLayout() {
   const { id: householdId, name } = Route.useLoaderData();
   return (
     <>
-      <p className="context">{name}</p>
-      <nav aria-label="Household" className="links family-nav">
+      <div className="household-header">
+        <p className="context">{name}</p>
+        <SignOutButton />
+      </div>
+      <nav aria-label="Household" className="family-nav">
         <Link
           to="/family/$householdId"
           params={{ householdId }}
@@ -36,7 +39,6 @@ function FamilyLayout() {
         <Link to="/family/$householdId/settings" params={{ householdId }}>
           Family settings
         </Link>
-        <SignOutButton />
       </nav>
       <Outlet />
     </>

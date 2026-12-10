@@ -27,8 +27,10 @@ function Document({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <header className="shell">
-          <strong>Profam</strong>
+        <header className="site-header">
+          <div className="shell">
+            <strong className="wordmark">Profam</strong>
+          </div>
         </header>
         <main className="shell">{children}</main>
         <Scripts />

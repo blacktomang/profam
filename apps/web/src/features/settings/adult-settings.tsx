@@ -59,14 +59,18 @@ export function AdultSettings({
           {settings.members.map((member) => (
             <li key={member.user_id}>
               <strong>{member.display_name}</strong>
-              <span>
-                {member.role === "owner"
-                  ? "Household owner"
-                  : member.removed_at
-                    ? "Departed"
-                    : "Adult member"}
-                {member.hidden_from_new_work && " · Hidden from new work"}
-              </span>
+              <div className="settings-meta">
+                <span>
+                  {member.role === "owner"
+                    ? "Household owner"
+                    : member.removed_at
+                      ? "Departed"
+                      : "Adult member"}
+                </span>
+                {member.hidden_from_new_work && (
+                  <span>Hidden from new work</span>
+                )}
+              </div>
               {settings.isOwner && member.role === "adult" && (
                 <div className="links">
                   {member.removed_at ? (
@@ -129,30 +133,36 @@ export function AdultSettings({
               {cancelTarget && formatInvitationDeadline(cancelTarget.expiresAt)}
               .
             </p>
-            <button
-              type="button"
-              autoFocus
-              onClick={() => dialog.current?.close()}
-            >
-              Keep invitation
-            </button>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                dialog.current?.close();
-                if (cancelTarget)
-                  void change({
-                    operation: "revoke",
-                    householdId,
-                    id: cancelTarget.id,
-                  });
-              }}
-            >
-              Cancel invitation
-            </button>
+            <div className="links">
+              <button
+                type="button"
+                autoFocus
+                onClick={() => dialog.current?.close()}
+              >
+                Keep invitation
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  dialog.current?.close();
+                  if (cancelTarget)
+                    void change({
+                      operation: "revoke",
+                      householdId,
+                      id: cancelTarget.id,
+                    });
+                }}
+              >
+                Cancel invitation
+              </button>
+            </div>
           </dialog>
-          <form method="post" onSubmit={invite}>
+          <form
+            className="settings-invite-form"
+            method="post"
+            onSubmit={invite}
+          >
             <label>
               Invite an adult by email
               <input type="email" name="email" required maxLength={254} />
@@ -166,15 +176,26 @@ export function AdultSettings({
               {settings.invitations.map((invitation) => (
                 <li key={invitation.id}>
                   <strong>{invitation.email}</strong>
-                  <span>
-                    {invitation.status}
-                    {invitation.status === "Pending" &&
-                      ` · Expires ${formatInvitationDeadline(invitation.expiresAt)}`}
+                  <div className="settings-meta">
+                    <span
+                      className="settings-invite-status"
+                      data-pending={invitation.status === "Pending"}
+                    >
+                      {invitation.status}
+                    </span>
+                    {invitation.status === "Pending" && (
+                      <span>
+                        Expires {formatInvitationDeadline(invitation.expiresAt)}
+                      </span>
+                    )}
                     {(invitation.status === "Canceled" ||
-                      invitation.status === "Delivery failed") &&
-                      " · Eligible again " +
-                        formatInvitationDeadline(invitation.expiresAt)}
-                  </span>
+                      invitation.status === "Delivery failed") && (
+                      <span>
+                        Eligible again{" "}
+                        {formatInvitationDeadline(invitation.expiresAt)}
+                      </span>
+                    )}
+                  </div>
                   {(invitation.status === "Pending" ||
                     invitation.status === "Expired" ||
                     invitation.status === "Delivery failed") && (

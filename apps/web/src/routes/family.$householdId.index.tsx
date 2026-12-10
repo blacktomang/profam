@@ -25,34 +25,40 @@ function Household() {
   const currentWeek = jakartaWeek(today).monday === goals.week.monday;
   return (
     <>
-      <h1>{currentWeek ? "This week" : "Weekly overview"}</h1>
-      <WeekNavigation week={goals.week} path={`/family/${householdId}`} />
-      <section className="card">
-        <h2>Shared money</h2>
-        <MoneyTotals totals={totals} />
-        <Link
-          to="/family/$householdId/money"
-          params={{ householdId }}
-          search={{ week: currentWeek ? undefined : goals.week.monday }}
-        >
-          Review transactions
-        </Link>
-      </section>
-      <section className="card">
-        <h2>Add shared money</h2>
-        <TransactionForm
-          householdId={householdId}
-          storageKey={`profam-ledger:${householdId}:${userId}`}
-          initial={{
-            kind: "expense",
-            amount: "",
-            category: "",
-            label: "",
-            date: today,
-          }}
-        />
-      </section>
-      <WeeklyGoals householdId={householdId} data={goals} />
+      <header className="page-heading">
+        <h1>{currentWeek ? "This week" : "Weekly overview"}</h1>
+        <WeekNavigation week={goals.week} path={`/family/${householdId}`} />
+      </header>
+      <div className="weekly-overview">
+        <section className="card panel-tint">
+          <h2>Shared money</h2>
+          <MoneyTotals totals={totals} />
+          <Link
+            to="/family/$householdId/money"
+            params={{ householdId }}
+            search={{ week: currentWeek ? undefined : goals.week.monday }}
+          >
+            Review transactions
+          </Link>
+        </section>
+        <div className="workspace-grid">
+          <WeeklyGoals householdId={householdId} data={goals} />
+          <section className="card">
+            <h2>Add shared money</h2>
+            <TransactionForm
+              householdId={householdId}
+              storageKey={`profam-ledger:${householdId}:${userId}`}
+              initial={{
+                kind: "expense",
+                amount: "",
+                category: "",
+                label: "",
+                date: today,
+              }}
+            />
+          </section>
+        </div>
+      </div>
     </>
   );
 }

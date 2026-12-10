@@ -63,62 +63,68 @@ export function AccountForm({
   }
 
   return (
-    <section className="card compact">
-      <h1>{titles[mode]}</h1>
-      {expired && (
-        <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
-      )}
-      <form method="post" onSubmit={submit}>
-        {mode !== "reset" && mode !== "verify" && (
-          <label>
-            Email
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              aria-invalid={Boolean(email)}
-              aria-describedby={email ? "account-email-error" : undefined}
-            />
-            <FieldError id="account-email-error" errors={email} />
-          </label>
+    <section className="entry-layout">
+      <div className="entry-heading">
+        <h1>{titles[mode]}</h1>
+      </div>
+      <div className="entry-content">
+        {expired && (
+          <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
         )}
-        {mode !== "forgot" && mode !== "verify" && (
-          <label>
-            Password
-            <input
-              name="password"
-              type="password"
-              autoComplete={
-                mode === "signin" ? "current-password" : "new-password"
-              }
-              required
-              aria-invalid={Boolean(password)}
-              aria-describedby={password ? "account-password-error" : undefined}
-            />
-            <FieldError id="account-password-error" errors={password} />
-          </label>
-        )}
-        {feedback && <FormFeedback {...feedback} />}
-        <button disabled={!hydrated || pending}>
-          {pending ? "Submitting…" : titles[mode]}
-        </button>
-      </form>
-      <div className="links">
-        {mode === "signin" ? (
-          <>
-            <Link to="/account" search={{ mode: "signup", invite }}>
-              Create an account
+        <form method="post" onSubmit={submit}>
+          {mode !== "reset" && mode !== "verify" && (
+            <label>
+              Email
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                aria-invalid={Boolean(email)}
+                aria-describedby={email ? "account-email-error" : undefined}
+              />
+              <FieldError id="account-email-error" errors={email} />
+            </label>
+          )}
+          {mode !== "forgot" && mode !== "verify" && (
+            <label>
+              Password
+              <input
+                name="password"
+                type="password"
+                autoComplete={
+                  mode === "signin" ? "current-password" : "new-password"
+                }
+                required
+                aria-invalid={Boolean(password)}
+                aria-describedby={
+                  password ? "account-password-error" : undefined
+                }
+              />
+              <FieldError id="account-password-error" errors={password} />
+            </label>
+          )}
+          {feedback && <FormFeedback {...feedback} />}
+          <button disabled={!hydrated || pending}>
+            {pending ? "Submitting…" : titles[mode]}
+          </button>
+        </form>
+        <div className="links">
+          {mode === "signin" ? (
+            <>
+              <Link to="/account" search={{ mode: "signup", invite }}>
+                Create an account
+              </Link>
+              <Link to="/account" search={{ mode: "forgot", invite }}>
+                Forgot password?
+              </Link>
+            </>
+          ) : (
+            <Link to="/account" search={{ invite }}>
+              Back to sign in
             </Link>
-            <Link to="/account" search={{ mode: "forgot", invite }}>
-              Forgot password?
-            </Link>
-          </>
-        ) : (
-          <Link to="/account" search={{ invite }}>
-            Back to sign in
-          </Link>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

@@ -1,6 +1,8 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { FormFeedback } from "../../components/form-feedback";
+import { featureStylePrecedence } from "../../feature-styles";
+import ledgerCss from "./ledger-list.css?url&no-inline";
 import { formatDate } from "./jakarta-week";
 import { type loadLedger, saveLedger } from "./ledger-functions";
 import type { LedgerFeedback } from "./ledger-input";
@@ -36,22 +38,36 @@ export function LedgerList({
 
   return (
     <section className="card">
+      <link
+        rel="stylesheet"
+        href={ledgerCss}
+        precedence={featureStylePrecedence}
+      />
       <h2>Transactions</h2>
       {feedback && <FormFeedback {...feedback} />}
       {ledger.entries.length === 0 ? (
-        <p>No transactions in this week.</p>
+        <p className="ledger-empty">No transactions in this week.</p>
       ) : (
-        <ul className="records">
+        <ul className="records ledger-entries">
           {ledger.entries.map((entry) => (
             <li key={entry.id}>
-              <strong>{entry.label}</strong>
-              <span>
-                {entry.kind === "income" ? "Income" : "Expense"} ·{" "}
-                {formatRupiah(entry.amount)} · {formatDate(entry.entry_date)}
-                {entry.category && ` · ${entry.category}`}
-              </span>
+              <div className="ledger-entry">
+                <div className="ledger-description">
+                  <strong>{entry.label}</strong>
+                  <span className="ledger-meta">
+                    <span>
+                      {entry.kind === "income" ? "Income" : "Expense"}
+                    </span>
+                    <span>{formatDate(entry.entry_date)}</span>
+                    {entry.category && <span>{entry.category}</span>}
+                  </span>
+                </div>
+                <span className="ledger-amount">
+                  {formatRupiah(entry.amount)}
+                </span>
+              </div>
               {entry.created_by === ledger.userId && (
-                <>
+                <div className="ledger-actions">
                   <details>
                     <summary>Correct transaction</summary>
                     <TransactionForm
@@ -74,7 +90,7 @@ export function LedgerList({
                   >
                     Delete transaction
                   </button>
-                </>
+                </div>
               )}
             </li>
           ))}

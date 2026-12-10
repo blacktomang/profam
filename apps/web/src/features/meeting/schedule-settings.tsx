@@ -48,7 +48,7 @@ export function ScheduleSettings({
   }
 
   return (
-    <section className="card">
+    <section className="card panel-tint">
       <h2>Weekly meeting schedule</h2>
       {schedule ? (
         <p>

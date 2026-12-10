@@ -64,7 +64,10 @@ export function ChildSettings({
       <h2>Child profiles</h2>
       {feedback && <FormFeedback {...feedback} />}
       {settings.isOwner && (
-        <form onSubmit={(event) => save(event, "add")}>
+        <form
+          className="settings-child-form"
+          onSubmit={(event) => save(event, "add")}
+        >
           <label>
             Child display name
             <input name="name" maxLength={80} required />
@@ -89,55 +92,57 @@ export function ChildSettings({
             return (
               <li key={child.id}>
                 <strong>{child.display_name}</strong>
-                <span>
+                <span className="settings-meta">
                   {assigned
                     ? `Assigned to ${assigned.display_name}`
                     : "Needs an active adult assignment"}
                 </span>
-                {child.assigned_to === settings.currentUserId && (
-                  <form
-                    key={child.display_name}
-                    onSubmit={(event) => save(event, "rename", child.id)}
-                  >
-                    <label>
-                      Edit child display name
-                      <input
-                        name="name"
-                        defaultValue={child.display_name}
-                        maxLength={80}
-                        required
-                      />
-                    </label>
-                    <button className="secondary" disabled={pending}>
-                      Save child name
-                    </button>
-                  </form>
-                )}
-                {settings.isOwner && (
-                  <form
-                    key={child.assigned_to}
-                    onSubmit={(event) => save(event, "assign", child.id)}
-                  >
-                    <label>
-                      Assigned adult
-                      <select
-                        name="adult"
-                        defaultValue={assigned ? child.assigned_to : ""}
-                        required
-                      >
-                        {!assigned && (
-                          <option value="" disabled>
-                            Choose an active adult
-                          </option>
-                        )}
-                        {adultOptions}
-                      </select>
-                    </label>
-                    <button className="secondary" disabled={pending}>
-                      Save assignment
-                    </button>
-                  </form>
-                )}
+                <div className="settings-child-controls">
+                  {child.assigned_to === settings.currentUserId && (
+                    <form
+                      key={child.display_name}
+                      onSubmit={(event) => save(event, "rename", child.id)}
+                    >
+                      <label>
+                        Edit child display name
+                        <input
+                          name="name"
+                          defaultValue={child.display_name}
+                          maxLength={80}
+                          required
+                        />
+                      </label>
+                      <button className="secondary" disabled={pending}>
+                        Save child name
+                      </button>
+                    </form>
+                  )}
+                  {settings.isOwner && (
+                    <form
+                      key={child.assigned_to}
+                      onSubmit={(event) => save(event, "assign", child.id)}
+                    >
+                      <label>
+                        Assigned adult
+                        <select
+                          name="adult"
+                          defaultValue={assigned ? child.assigned_to : ""}
+                          required
+                        >
+                          {!assigned && (
+                            <option value="" disabled>
+                              Choose an active adult
+                            </option>
+                          )}
+                          {adultOptions}
+                        </select>
+                      </label>
+                      <button className="secondary" disabled={pending}>
+                        Save assignment
+                      </button>
+                    </form>
+                  )}
+                </div>
               </li>
             );
           })}

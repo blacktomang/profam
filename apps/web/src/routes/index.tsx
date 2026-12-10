@@ -12,41 +12,53 @@ function Home() {
   const { configured, signedIn, households } = Route.useLoaderData();
   if (!signedIn) {
     return (
-      <section className="card">
-        <h1>This week</h1>
-        <p>
-          Review shared money, talk through weekly goals, and plan your family's
-          next steps.
-        </p>
-        {configured && (
-          <Link className="button" to="/account">
-            Sign in
-          </Link>
-        )}
+      <section className="entry-layout home-intro">
+        <div className="entry-heading">
+          <h1>This week</h1>
+        </div>
+        <div className="entry-content">
+          <p>
+            Review shared money, talk through weekly goals, and plan your
+            family’s next steps.
+          </p>
+          {configured && (
+            <Link className="button" to="/account">
+              Sign in
+            </Link>
+          )}
+        </div>
       </section>
     );
   }
   return (
-    <>
+    <div className="entry-page">
       {households.length ? (
-        <section className="card">
-          <h1>Your households</h1>
-          <ul>
-            {households.map(({ id, name }) => (
-              <li key={id}>
-                <Link to="/family/$householdId" params={{ householdId: id }}>
-                  {name}
-                </Link>
-              </li>
-            ))}
-          </ul>
+        <section className="entry-layout">
+          <div className="entry-heading">
+            <h1>Your households</h1>
+          </div>
+          <div className="entry-content">
+            <ul className="household-index" role="list">
+              {households.map(({ id, name }) => (
+                <li key={id}>
+                  <Link to="/family/$householdId" params={{ householdId: id }}>
+                    <span>{name}</span>
+                    <span
+                      className="household-index-chevron"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </section>
       ) : (
         <CreateHouseholdForm />
       )}
-      <div className="links">
+      <div className="entry-page-actions">
         <SignOutButton />
       </div>
-    </>
+    </div>
   );
 }

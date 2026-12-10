@@ -35,17 +35,21 @@ export function MeetingStart({
   }
 
   return (
-    <section className="card">
-      <h2>Meeting schedule</h2>
-      <p>
-        {upcoming
-          ? `Next scheduled meeting: ${upcoming}`
-          : "No meeting schedule yet."}
-      </p>
+    <section className="card meeting-schedule">
+      <div>
+        <h2>Meeting schedule</h2>
+        <p>
+          {upcoming
+            ? `Next scheduled meeting: ${upcoming}`
+            : "No meeting schedule yet."}
+        </p>
+      </div>
       {failed && (
-        <FormFeedback message="Couldn't open the last completed week. Try again." />
+        <div className="meeting-schedule-note">
+          <FormFeedback message="Couldn't open the last completed week. Try again." />
+        </div>
       )}
-      <div className="links">
+      <div className="links meeting-schedule-actions">
         <button type="button" disabled={pending} onClick={start}>
           Start weekly meeting
         </button>
@@ -56,7 +60,9 @@ export function MeetingStart({
         )}
       </div>
       {hasCalendar && (
-        <p>If the schedule changes, replace the event in your calendar.</p>
+        <p className="meeting-schedule-note">
+          If the schedule changes, replace the event in your calendar.
+        </p>
       )}
     </section>
   );

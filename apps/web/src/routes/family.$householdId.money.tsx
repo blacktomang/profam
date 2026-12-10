@@ -1,5 +1,6 @@
 import { loadFeatureStyles } from "../feature-styles";
 import moneyCss from "../features/ledger/money-totals.css?url&no-inline";
+import ledgerCss from "../features/ledger/ledger-list.css?url&no-inline";
 import { createFileRoute } from "@tanstack/react-router";
 import { readWeekSearch } from "../features/ledger/jakarta-week";
 import { loadLedger } from "../features/ledger/ledger-functions";
@@ -7,7 +8,8 @@ import { LedgerList } from "../features/ledger/ledger-list";
 import { MoneyTotals, WeekNavigation } from "../features/ledger/ledger-summary";
 
 export const Route = createFileRoute("/family/$householdId/money")({
-  beforeLoad: ({ preload }) => loadFeatureStyles([moneyCss], preload),
+  beforeLoad: ({ preload }) =>
+    loadFeatureStyles([moneyCss, ledgerCss], preload),
   validateSearch: readWeekSearch,
   loaderDeps: ({ search }) => ({ week: search.week }),
   loader: ({ params, deps }) =>
@@ -20,12 +22,14 @@ function FamilyMoney() {
   const ledger = Route.useLoaderData();
   return (
     <>
-      <h1>Family money</h1>
-      <WeekNavigation
-        week={ledger.week}
-        path={`/family/${householdId}/money`}
-      />
-      <section className="card">
+      <header className="page-heading">
+        <h1>Family money</h1>
+        <WeekNavigation
+          week={ledger.week}
+          path={`/family/${householdId}/money`}
+        />
+      </header>
+      <section className="card panel-tint">
         <h2>Weekly totals</h2>
         <MoneyTotals totals={ledger.totals} />
       </section>

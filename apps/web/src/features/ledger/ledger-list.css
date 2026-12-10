@@ -1,0 +1,48 @@
+/* Hallmark · redesign: full · shape: app screen · theme: custom · signature: household transaction register */
+/* Critique: separating amounts, dates and actions makes transactions easier to compare. */
+.ledger-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+}
+
+.ledger-description {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.ledger-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.ledger-amount {
+  text-align: end;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-actions {
+  display: grid;
+  justify-items: start;
+  gap: 0.25rem;
+}
+
+.ledger-actions details {
+  width: 100%;
+}
+
+.ledger-actions summary {
+  min-height: 2.75rem;
+  width: fit-content;
+  padding-block: 0.625rem;
+}
+
+.ledger-empty {
+  padding-block: 0.75rem;
+  color: var(--color-muted);
+}

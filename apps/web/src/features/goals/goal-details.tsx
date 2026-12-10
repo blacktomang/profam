@@ -11,8 +11,9 @@ export function GoalDetails({ goal }: { goal: GoalDetailsData }) {
   const notes = goalNoteFields.filter(([field]) => goal[field]);
   return (
     <>
-      <p>
-        <strong>{goal.title}</strong> · {goalStatusLabel[goal.status]}
+      <p className="goal-title">
+        <strong>{goal.title}</strong>{" "}
+        <span className="goal-status">{goalStatusLabel[goal.status]}</span>
       </p>
       {goal.next_step && <p>Next step: {goal.next_step}</p>}
       {notes.length > 0 && (

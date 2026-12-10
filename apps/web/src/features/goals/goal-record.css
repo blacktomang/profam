@@ -1,5 +1,7 @@
+/* Hallmark · Profam · shape: app screen · weekly goal records */
+/* Hallmark critique · Each person gets one readable row and one place to open their goal. */
 .goal-record {
-  border-top: 1px solid #d5e0d6;
+  border-top: 1px solid var(--color-line);
   padding-block: 0.75rem;
 }
 .goal-record h3 {
@@ -12,10 +14,23 @@
   margin-block: 0.75rem;
 }
 .goal-notes dt {
-  color: #355b49;
+  color: var(--color-muted);
   font-weight: 650;
 }
 .goal-notes dd {
   margin: 0 0 0.5rem;
   overflow-wrap: anywhere;
+}
+
+.goal-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.goal-status {
+  color: var(--color-muted);
+  font-size: 0.875rem;
 }

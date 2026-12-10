@@ -58,80 +58,92 @@ export function MeetingView({
         href={goalRecordCss}
         precedence={featureStylePrecedence}
       />
-      <h1>Weekly meeting</h1>
+      <header className="page-heading">
+        <h1>Weekly meeting</h1>
+        <WeekNavigation
+          week={meeting.week}
+          path={`/family/${householdId}/meeting`}
+          allowNext={meeting.allowNext}
+        />
+      </header>
       <MeetingStart
         householdId={householdId}
         upcoming={meeting.upcoming}
         hasCalendar={meeting.hasCalendar}
       />
-      <WeekNavigation
-        week={meeting.week}
-        path={`/family/${householdId}/meeting`}
-        allowNext={meeting.allowNext}
-      />
       {feedback?.operation === "complete" && <FormFeedback {...feedback} />}
-      <section className="card">
+      <section className="card panel-tint">
         <h2>{meeting.recap ? "Totals discussed" : "Shared money"}</h2>
         <MoneyTotals totals={meeting.recap?.totals ?? meeting.totals} />
       </section>
-      <section className="card">
-        <h2>Discussion prompts</h2>
-        <ul>
-          <li>What came in and went out?</li>
-          <li>What could we save or earn next week?</li>
-          <li>What did each person learn or need help with?</li>
-        </ul>
-        <h2>Weekly goals</h2>
-        {meeting.goals.length === 0 && <p>No goals recorded for this week.</p>}
-        {meeting.goals.map((goal) => (
-          <article className="goal-record" key={goal.id}>
-            <h3>{goal.name}</h3>
-            <GoalDetails goal={goal} />
-          </article>
-        ))}
-      </section>
-      <section className="card">
-        <h2>Open actions from earlier weeks</h2>
-        <MeetingActions
-          actions={meeting.olderActions}
-          pending={pending}
-          onDone={finish}
-        />
-      </section>
-      <section className="card">
-        <h2>Meeting recap</h2>
-        {feedback?.operation === "recap" && <FormFeedback {...feedback} />}
-        {feedback?.openSaved && !meeting.recap && (
-          <button
-            type="button"
-            className="secondary"
-            onClick={() => {
-              setFeedback(undefined);
-              void router.invalidate();
-            }}
-          >
-            Open saved recap
-          </button>
-        )}
-        {meeting.recap ? (
-          <>
-            <p className="recap-summary">{meeting.recap.summary}</p>
-            <h3>Follow-up actions</h3>
+      <div className="workspace-grid meeting-workspace">
+        <div className="workspace-stack">
+          <section className="card">
+            <h2>Discussion prompts</h2>
+            <ul className="records">
+              <li>What came in and went out?</li>
+              <li>What could we save or earn next week?</li>
+              <li>What did each person learn or need help with?</li>
+            </ul>
+          </section>
+          <section className="card">
+            <h2>Weekly goals</h2>
+            {meeting.goals.length === 0 && (
+              <p>No goals recorded for this week.</p>
+            )}
+            {meeting.goals.map((goal) => (
+              <article className="goal-record" key={goal.id}>
+                <h3>{goal.name}</h3>
+                <GoalDetails goal={goal} />
+              </article>
+            ))}
+          </section>
+        </div>
+        <div className="workspace-stack">
+          <section className="card">
+            <h2>Open actions from earlier weeks</h2>
             <MeetingActions
-              actions={meeting.actions}
+              actions={meeting.olderActions}
               pending={pending}
               onDone={finish}
             />
-          </>
-        ) : (
-          <RecapForm
-            householdId={householdId}
-            meeting={meeting}
-            pending={pending}
-            onSave={save}
-          />
-        )}
-      </section>
+          </section>
+          <section className="card">
+            <h2>Meeting recap</h2>
+            {feedback?.operation === "recap" && <FormFeedback {...feedback} />}
+            {feedback?.openSaved && !meeting.recap && (
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => {
+                  setFeedback(undefined);
+                  void router.invalidate();
+                }}
+              >
+                Open saved recap
+              </button>
+            )}
+            {meeting.recap ? (
+              <>
+                <p className="recap-summary">{meeting.recap.summary}</p>
+                <h3>Follow-up actions</h3>
+                <MeetingActions
+                  actions={meeting.actions}
+                  pending={pending}
+                  onDone={finish}
+                />
+              </>
+            ) : (
+              <RecapForm
+                householdId={householdId}
+                meeting={meeting}
+                pending={pending}
+                onSave={save}
+              />
+            )}
+          </section>
+        </div>
+      </div>
     </>
   );
 }
@@ -152,8 +164,9 @@ function MeetingActions({
       {actions.map((action) => (
         <li key={action.id}>
           <strong>{action.description}</strong>
-          <span>
-            {action.assignee} · Week of {formatDate(action.week)}
+          <span className="meeting-action-meta">
+            <span>{action.assignee}</span>
+            <span>Week of {formatDate(action.week)}</span>
           </span>
           {action.done ? (
             <span className="success">Done</span>

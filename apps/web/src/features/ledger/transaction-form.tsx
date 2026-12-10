@@ -114,32 +114,34 @@ export function TransactionForm({
 
   return (
     <form onSubmit={submit}>
-      <div>
-        <label htmlFor={fieldProps("kind").id}>Type</label>
-        <select
-          {...fieldProps("kind")}
-          onChange={(event) => change("kind", event.target.value)}
-        >
-          <option value="income">Income</option>
-          <option value="expense">Expense</option>
-        </select>
-        <FieldError
-          id={`${entryId ?? "new"}-kind`}
-          errors={feedback?.fields?.kind}
-        />
-      </div>
-      <div>
-        <label htmlFor={fieldProps("amount").id}>Rupiah amount</label>
-        <input
-          {...fieldProps("amount")}
-          required
-          inputMode="numeric"
-          onChange={(event) => change("amount", event.target.value)}
-        />
-        <FieldError
-          id={`${entryId ?? "new"}-amount`}
-          errors={feedback?.fields?.amount}
-        />
+      <div className="form-pair">
+        <div>
+          <label htmlFor={fieldProps("kind").id}>Type</label>
+          <select
+            {...fieldProps("kind")}
+            onChange={(event) => change("kind", event.target.value)}
+          >
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+          </select>
+          <FieldError
+            id={`${entryId ?? "new"}-kind`}
+            errors={feedback?.fields?.kind}
+          />
+        </div>
+        <div>
+          <label htmlFor={fieldProps("amount").id}>Rupiah amount</label>
+          <input
+            {...fieldProps("amount")}
+            required
+            inputMode="numeric"
+            onChange={(event) => change("amount", event.target.value)}
+          />
+          <FieldError
+            id={`${entryId ?? "new"}-amount`}
+            errors={feedback?.fields?.amount}
+          />
+        </div>
       </div>
       <div>
         <label htmlFor={fieldProps("label").id}>Label</label>

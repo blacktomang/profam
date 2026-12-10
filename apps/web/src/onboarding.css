@@ -1,0 +1,134 @@
+/* Hallmark · redesign: full · shape: app screen · theme: custom · signature: the household entry index */
+/* Critique · Give each entry screen one heading and an unobstructed action. */
+.entry-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: 37rem;
+  margin: clamp(0.75rem, 3vw, 2.5rem) auto 0;
+  border: 1px solid var(--color-line);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+}
+
+.entry-heading {
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem) clamp(1.5rem, 4vw, 2.25rem);
+  border-radius: calc(1.25rem - 1px) calc(1.25rem - 1px) 0 0;
+  background: var(--color-tint);
+  color: var(--color-accent);
+}
+
+.entry-heading h1 {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+  font-size: 2.375rem;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+
+.entry-content {
+  align-self: center;
+  min-width: 0;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  overflow-wrap: break-word;
+}
+
+.entry-content > :first-child {
+  margin-top: 0;
+}
+
+.entry-content > :last-child {
+  margin-bottom: 0;
+}
+
+.entry-content form > button {
+  width: 100%;
+}
+
+.entry-content .links {
+  column-gap: 1.25rem;
+  row-gap: 0.25rem;
+}
+
+.entry-content .links a:not(.button),
+.entry-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.entry-footer {
+  margin-top: 1rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.home-intro .entry-content p {
+  max-width: 45ch;
+  margin-bottom: 1.25rem;
+  color: var(--color-muted);
+  font-size: 1.25rem;
+}
+
+.household-index {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.household-index li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.household-index a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.875rem;
+  min-height: 2.75rem;
+  padding: 0.875rem 0.625rem;
+  color: var(--color-accent);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.household-index a:hover {
+  background: var(--color-tint);
+  text-decoration: underline;
+}
+
+.household-index-chevron {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.1875rem;
+  border-top: 2px solid;
+  border-right: 2px solid;
+  transform: rotate(45deg);
+}
+
+.entry-page-actions {
+  display: flex;
+  justify-content: flex-end;
+  max-width: 37rem;
+  margin: 1rem auto 0;
+}
+
+@media (max-width: 42rem) {
+  .entry-heading h1 {
+    font-size: 1.875rem;
+  }
+}
+
+@media (min-width: 43rem) {
+  .home-intro {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    max-width: 55rem;
+  }
+
+  .home-intro .entry-heading {
+    display: grid;
+    align-items: center;
+    border-radius: calc(1.25rem - 1px) 0 0 calc(1.25rem - 1px);
+  }
+}

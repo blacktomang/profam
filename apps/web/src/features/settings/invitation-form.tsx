@@ -40,48 +40,59 @@ export function InvitationForm({
   }
 
   return (
-    <section className="card compact">
-      <h1>Join a household</h1>
-      {!token ? (
-        <p>
-          Open the full invitation link from your email, or ask the owner to
-          send a fresh link.
-        </p>
-      ) : signedIn ? (
-        <>
-          <form method="post" onSubmit={submit}>
-            <label>
-              Your display name
-              <input name="name" autoComplete="name" maxLength={80} required />
-            </label>
-            {message && <FormFeedback message={message} />}
-            <button disabled={!hydrated || pending}>
-              {pending ? "Joining…" : "Accept invitation"}
-            </button>
-          </form>
-          <div className="links">
-            <Link to="/account" search={{ invite: token }}>
-              Use a different account
-            </Link>
-          </div>
-        </>
-      ) : (
-        <>
+    <section className="entry-layout">
+      <div className="entry-heading">
+        <h1>Join a household</h1>
+      </div>
+      <div className="entry-content">
+        {!token ? (
           <p>
-            Sign in or create an account using the email address that received
-            the invitation.
+            Open the full invitation link from your email, or ask the owner to
+            send a fresh link.
           </p>
-          <div className="links">
-            <Link className="button" to="/account" search={{ invite: token }}>
-              Sign in
-            </Link>
-            <Link to="/account" search={{ mode: "signup", invite: token }}>
-              Create an account
-            </Link>
-          </div>
-        </>
-      )}
-      <Link to="/">Go home</Link>
+        ) : signedIn ? (
+          <>
+            <form method="post" onSubmit={submit}>
+              <label>
+                Your display name
+                <input
+                  name="name"
+                  autoComplete="name"
+                  maxLength={80}
+                  required
+                />
+              </label>
+              {message && <FormFeedback message={message} />}
+              <button disabled={!hydrated || pending}>
+                {pending ? "Joining…" : "Accept invitation"}
+              </button>
+            </form>
+            <div className="links">
+              <Link to="/account" search={{ invite: token }}>
+                Use a different account
+              </Link>
+            </div>
+          </>
+        ) : (
+          <>
+            <p>
+              Sign in or create an account using the email address that received
+              the invitation.
+            </p>
+            <div className="links">
+              <Link className="button" to="/account" search={{ invite: token }}>
+                Sign in
+              </Link>
+              <Link to="/account" search={{ mode: "signup", invite: token }}>
+                Create an account
+              </Link>
+            </div>
+          </>
+        )}
+        <div className="entry-footer">
+          <Link to="/">Go home</Link>
+        </div>
+      </div>
     </section>
   );
 }

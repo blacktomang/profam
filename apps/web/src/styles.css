@@ -1,148 +1,442 @@
+/* Hallmark · v2.0.0 · theme: custom · shape: app screen · genre: editorial · posture: committed · redesign: full · built: Profam · idea: the household week leads, with actions beside the records they affect */
+/* Hallmark critique · Give records a strong baseline and reserve filled buttons for actions. */
+/* Hallmark finish review · Four findings resolved across mobile navigation, weekly hierarchy, spacing, and onboarding. */
+@import "./tokens.css";
+@import "./onboarding.css";
+
 :root {
-  font:
-    1rem/1.5 system-ui,
-    sans-serif;
-  background: #f3f6ef;
-  color: #172822;
+  font-family: var(--font-body);
+  line-height: 1.5;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  accent-color: var(--color-accent);
+  scrollbar-color: var(--color-muted) var(--color-paper);
 }
+
 * {
   box-sizing: border-box;
 }
+
+html,
+body {
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-honey);
+  color: var(--color-ink);
+}
+
 body {
   margin: 0;
 }
+
 .shell {
-  width: min(100% - 2rem, 64rem);
+  width: min(100% - 2 * var(--space-layout), var(--size-container));
   margin-inline: auto;
 }
-header.shell {
-  padding-block: 1.25rem;
-  color: #244e3c;
+
+.site-header {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
 }
+
+.site-header .shell {
+  display: flex;
+  align-items: center;
+  min-block-size: 4rem;
+}
+
+.wordmark {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.wordmark::after {
+  content: "";
+  display: inline-block;
+  width: 0.3em;
+  height: 0.12em;
+  margin-inline-start: 0.16em;
+  border-radius: 1em;
+  background: var(--color-honey);
+}
+
 main {
-  padding-bottom: 3rem;
+  padding-block: var(--space-layout) 4rem;
 }
+
 .card {
-  background: #fff;
-  border: 1px solid #d5e0d6;
-  border-radius: 1rem;
-  padding: clamp(1rem, 4vw, 2.5rem);
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  padding: clamp(1rem, 3vw, 1.75rem);
 }
-h1 {
-  margin-block: 0 0.5rem;
+
+.card + .card {
+  margin-top: var(--space-layout);
+}
+.workspace-stack > .card + .card,
+.workspace-grid > .card + .card {
+  margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  min-width: 0;
+  margin-block: 0 0.55rem;
   line-height: 1.15;
-  font-size: clamp(2rem, 6vw, 3.5rem);
+  overflow-wrap: break-word;
+  text-wrap: balance;
 }
+
+h1 {
+  font-size: 2.5rem;
+  letter-spacing: -0.045em;
+}
+h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.025em;
+}
+h3 {
+  font-size: 1.125rem;
+}
+
 p {
   margin-block: 0.75rem;
+}
+p:last-child {
+  margin-bottom: 0;
 }
 
 .compact {
   max-width: 36rem;
 }
 .context {
-  color: #355b49;
-  font-weight: 650;
+  color: var(--color-muted);
+  font-weight: 600;
 }
+
 form {
   display: grid;
   gap: 1rem;
   margin-block: 1rem;
 }
+
+.form-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+
+form:last-child {
+  margin-bottom: 0;
+}
+
 label {
   display: grid;
+  min-width: 0;
   gap: 0.375rem;
   font-weight: 600;
 }
+
 input,
 select,
 textarea {
-  border: 1px solid #82988b;
-  border-radius: 0.5rem;
-  padding: 0.625rem;
-  font: inherit;
-  background: #fff;
-  color: inherit;
+  min-height: 2.75rem;
+  min-width: 0;
   width: 100%;
+  border: 1px solid var(--color-control-line);
+  border-radius: var(--radius-control);
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+  font-weight: 400;
+  background: var(--color-surface);
+  color: inherit;
 }
+
+textarea {
+  resize: vertical;
+}
+
 button,
 .button {
+  min-height: 2.75rem;
+  max-width: 100%;
   width: fit-content;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   border: 1px solid transparent;
-  border-radius: 0.5rem;
+  border-radius: var(--radius-control);
   padding: 0.625rem 1rem;
   font: inherit;
   font-weight: 650;
-  background: #244e3c;
-  color: #fff;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
   cursor: pointer;
+  text-align: center;
   text-decoration: none;
 }
-button:disabled {
-  opacity: 0.65;
-  cursor: wait;
+
+button:not(:disabled):hover,
+.button:hover {
+  background: var(--color-accent-hover);
 }
+button:not(:disabled):active,
+.button:active {
+  background: var(--color-accent-active);
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  color: var(--color-muted);
+  background: var(--color-tint);
+  cursor: not-allowed;
+}
+
 .secondary {
-  color: #244e3c;
-  background: #fff;
-  border-color: #82988b;
+  color: var(--color-accent);
+  background: var(--color-surface);
+  border-color: var(--color-control-line);
 }
+
+button.secondary:not(:disabled):hover,
+.button.secondary:hover {
+  background: var(--color-tint);
+}
+button.secondary:not(:disabled):active,
+.button.secondary:active {
+  background: var(--color-honey);
+}
+
 a {
-  color: #244e3c;
+  color: var(--color-accent);
   text-underline-offset: 0.2em;
 }
+
+a:not(.button):hover {
+  text-decoration-thickness: 2px;
+}
+
 .links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: 0.625rem 1rem;
   align-items: center;
-  margin-block: 1rem;
+  margin-block: 0.875rem;
 }
+
+.error,
+.success {
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
 .error {
-  color: #9c2525;
+  color: var(--color-error);
+  background: var(--color-error-surface);
 }
 .success {
-  color: #265644;
+  color: var(--color-success);
+  background: var(--color-success-surface);
 }
+
 :focus-visible {
-  outline: 3px solid #478661;
+  outline: 3px solid var(--color-focus);
   outline-offset: 3px;
 }
 
-.card + .card {
-  margin-top: 1rem;
-}
 .records {
   list-style: none;
   margin: 0;
   padding: 0;
 }
+
 .records li {
   display: grid;
   gap: 0.25rem;
-  padding: 0.75rem 0;
+  padding: 0.875rem 0;
   overflow-wrap: anywhere;
 }
+
 .records li + li {
-  border-top: 1px solid #d5e0d6;
+  border-top: 1px solid var(--color-line);
 }
 .records .links {
   margin-block: 0.5rem 0;
 }
-.family-nav a {
-  padding: 0.5rem 0;
+
+.household-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.875rem;
 }
+
+.household-header .context {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 1.125rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.household-header button {
+  font-size: 0.875rem;
+}
+
+.family-nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+  margin-bottom: var(--space-layout);
+  padding: 0.25rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+.family-nav a {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  padding: 0.375rem 0.25rem;
+  border-radius: var(--radius-control);
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+
+.family-nav a:hover {
+  background: var(--color-tint);
+}
+
 .family-nav a[aria-current="page"] {
-  font-weight: 750;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+}
+
+.page-heading {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: var(--space-layout);
+}
+
+.page-heading h1,
+.page-heading .context {
+  margin: 0;
+}
+.page-heading .links {
+  margin-block: 0.375rem 0;
+}
+
+.week-navigation {
+  font-size: 0.875rem;
+}
+.week-navigation .links {
+  margin-block: 0.25rem 0;
+}
+.week-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.workspace-grid,
+.workspace-stack {
+  display: grid;
+  align-items: start;
+  gap: var(--space-layout);
+  min-width: 0;
+}
+
+.workspace-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+.workspace-grid > * {
+  min-width: 0;
+}
+.panel-tint {
+  background: var(--color-tint);
+}
+
+.weekly-overview {
+  display: grid;
+  gap: var(--space-layout);
+}
+
+.weekly-overview > .card {
+  margin: 0;
+}
+
+.weekly-overview .panel-tint a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
 }
 
 summary {
+  min-height: 2.75rem;
+  padding-block: 0.625rem;
   cursor: pointer;
-  color: #244e3c;
+  color: var(--color-accent);
+  font-weight: 650;
 }
 
 dialog {
-  max-width: min(28rem, 92vw);
+  max-width: min(28rem, 92%);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  padding: 1.5rem;
+  background: var(--color-surface);
+  color: var(--color-ink);
   overflow-wrap: anywhere;
+}
+
+dialog::backdrop {
+  background: var(--color-backdrop);
+}
+
+@media (max-width: 32rem) {
+  .family-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (min-width: 44rem) {
+  .family-nav {
+    display: flex;
+    width: fit-content;
+  }
+
+  .family-nav a {
+    padding-inline: 1rem;
+  }
+}
+
+@media (min-width: 56rem) {
+  .workspace-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+  .page-heading:has(.week-navigation) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
 }
