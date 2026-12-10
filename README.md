@@ -34,9 +34,11 @@ Use [the environment example](apps/web/.env.example) for the Worker's runtime va
 
 ### Supabase development
 
-Use a development Supabase project or run a local Supabase stack with the Supabase CLI and Docker. Set the variables in `apps/web/.env.example` for the server process using your development project URL and publishable key. For local development, use the values printed by `supabase status`. Run `supabase init` if the local CLI configuration has not been created, then `supabase start`. Set Auth's site URL and redirect allowlist to your app origin. Keep credentials and local overrides out of Git.
+With Docker running, use `pnpm dev:local` from the repository root to start Supabase and the app together. Open [127.0.0.1:3000](http://127.0.0.1:3000). The script creates the local Supabase configuration on the first run and passes the local API URL and publishable key directly to the app. The first run downloads the Supabase container images.
 
-Put schema changes in versioned SQL files under `supabase/migrations/`. Run `supabase migration up --local` against a running local stack, or link a dedicated development project with `supabase link --project-ref PROJECT_REF` and apply the pending migrations using `supabase db push`.
+Use `pnpm db:start` to start Supabase alone or `pnpm exec supabase stop` to stop it. To develop against a separate Supabase project, set the variables in `apps/web/.env.example`, configure Auth's site URL and redirect allowlist, and use `pnpm dev`. Keep credentials and local overrides out of Git.
+
+Put schema changes in versioned SQL files under `supabase/migrations/`. Run `pnpm exec supabase migration up --local` against a running local stack, or link a dedicated development project with `pnpm exec supabase link --project-ref PROJECT_REF` and apply the pending migrations using `pnpm exec supabase db push`.
 
 - [Pilot requirements](docs/PRD.md) for product scope and release acceptance.
 - [Tech stack](TECHTACKS.md) for tooling and monorepo layout.
