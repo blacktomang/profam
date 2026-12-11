@@ -119,9 +119,10 @@ test("verified account creates one household, recovers access, and is isolated f
   ).toBeVisible();
   await page.getByRole("link", { name: "Go to login" }).click();
   await signIn(page, ownerEmail, replacement);
-  await expect(
-    page.getByRole("link", { name: "Pilot household" }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(new URL(householdPath, page.url()).href);
+  await expect(page.getByRole("heading", { name: "This week" })).toBeVisible();
+  await page.goto("/");
+  await expect(page).toHaveURL(new URL(householdPath, page.url()).href);
 });
 
 test("email previews preserve another signed-in household until explicit completion", async ({

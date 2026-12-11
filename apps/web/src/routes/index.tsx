@@ -1,10 +1,22 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { CaretRightIcon } from "@phosphor-icons/react";
+import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { SignOutButton } from "../features/account/sign-out-button";
 import { CreateHouseholdForm } from "../features/household/create-household-form";
 import { loadHome } from "../features/household/household-functions";
 
 export const Route = createFileRoute("/")({
-  loader: () => loadHome(),
+  loader: async () => {
+    const home = await loadHome();
+    const [household] = home.households;
+    if (home.signedIn && home.households.length === 1 && household) {
+      throw redirect({
+        to: "/family/$householdId",
+        params: { householdId: household.id },
+        replace: true,
+      });
+    }
+    return home;
+  },
   component: Home,
 });
 
@@ -63,4 +75,3 @@ function Home() {
     </div>
   );
 }
-import { CaretRightIcon } from "@phosphor-icons/react";
