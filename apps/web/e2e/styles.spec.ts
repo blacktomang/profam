@@ -24,6 +24,12 @@ test("feature styles accompany server HTML and load before client navigation pai
   await setupHousehold(page, "CSS pilot", "CSS owner");
   const family = new URL(page.url()).pathname.replace(/\/$/, "");
   await page.goto(`${family}/meeting`);
+  const recapLink = page.getByRole("link", {
+    name: "Open room to write recap",
+  });
+  const recapHref = await recapLink.getAttribute("href");
+  expect(recapHref).toContain("/meeting-room?");
+  await page.goto(recapHref!);
   const recap = "First line\nSecond line";
   await page.getByLabel("What did the family agree on?").fill(recap);
   await page.getByRole("button", { name: "Save recap" }).click();

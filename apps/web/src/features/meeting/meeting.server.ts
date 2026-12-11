@@ -125,6 +125,7 @@ export async function loadMeetingForAdult(
   const upcoming = schedule && nextMeeting(schedule, now);
   return {
     week,
+    completedWeek: current.previous,
     upcoming: upcoming?.label ?? null,
     hasCalendar: Boolean(upcoming?.instant),
     allowNext: Boolean(week.next && week.next <= current.monday),

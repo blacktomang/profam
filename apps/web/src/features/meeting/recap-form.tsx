@@ -51,7 +51,13 @@ export function RecapForm({
     <form onSubmit={submit}>
       <label>
         What did the family agree on?
-        <textarea name="summary" required maxLength={800} rows={4} />
+        <textarea
+          name="summary"
+          placeholder="For example, we’ll check the pantry before shopping."
+          required
+          maxLength={800}
+          rows={4}
+        />
       </label>
       {slots.map((slot, index) => (
         <fieldset key={slot.id} className="action-fields">

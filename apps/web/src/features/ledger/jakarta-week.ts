@@ -55,7 +55,7 @@ export function formatWeek(week: ReturnType<typeof jakartaWeek>) {
   const sunday = parseCalendarDate(week.sunday);
   if (monday.isSame(sunday, "month"))
     return `${monday.date()}–${formatDate(week.sunday)}`;
-  return `${formatDate(week.monday)} – ${formatDate(week.sunday)}`;
+  return `${formatCalendarLabel(monday, !monday.isSame(sunday, "year"))} – ${formatCalendarLabel(sunday)}`;
 }
 
 export function readWeekSearch(search: Record<string, unknown>): {

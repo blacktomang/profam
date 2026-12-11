@@ -21,8 +21,9 @@ const dateLabelLocale = dayjs.locale(
   true,
 );
 
-export function formatCalendarLabel(date: Dayjs) {
-  return `${date.locale(dateLabelLocale).format("D MMM")} ${date.year()}`;
+export function formatCalendarLabel(date: Dayjs, includeYear = true) {
+  const label = date.locale(dateLabelLocale).format("D MMM");
+  return includeYear ? `${label} ${date.year()}` : label;
 }
 
 export function formatJakartaTimestamp(timestamp: string) {

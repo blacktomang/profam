@@ -3,6 +3,7 @@ import { dayjs, formatJakartaTimestamp } from "../../dates";
 import {
   calendarDate,
   formatDate,
+  formatWeek,
   jakartaToday,
   jakartaWeek,
 } from "./jakarta-week";
@@ -47,6 +48,10 @@ describe("Jakarta ledger week", () => {
     expect(formatDate("2026-12-07")).toBe("7 Dec 2026");
     expect(formatDate("2026-09-09")).toBe("9 Sept 2026");
     expect(formatDate("0001-09-09")).toBe("9 Sept 1");
+    expect(formatWeek(jakartaWeek("2026-11-30"))).toBe("30 Nov – 6 Dec 2026");
+    expect(formatWeek(jakartaWeek("2026-12-28"))).toBe(
+      "28 Dec 2026 – 3 Jan 2027",
+    );
     expect(formatJakartaTimestamp("2026-12-06T17:00:00.000Z")).toBe(
       "7 Dec 2026",
     );

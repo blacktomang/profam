@@ -17,6 +17,7 @@ import { Route as FamilyHouseholdIdRouteImport } from './routes/family.$househol
 import { Route as InternalMeetingRemindersRouteImport } from './routes/internal.meeting-reminders'
 import { Route as FamilyHouseholdIdIndexRouteImport } from './routes/family.$householdId.index'
 import { Route as FamilyHouseholdIdMeetingRouteImport } from './routes/family.$householdId.meeting'
+import { Route as FamilyHouseholdIdMeetingRoomRouteImport } from './routes/family.$householdId.meeting-room'
 import { Route as FamilyHouseholdIdMoneyRouteImport } from './routes/family.$householdId.money'
 import { Route as FamilyHouseholdIdSettingsRouteImport } from './routes/family.$householdId.settings'
 import { Route as FamilyHouseholdIdMeetingCalendarDoticsRouteImport } from './routes/family.$householdId.meeting.calendar[.]ics'
@@ -63,6 +64,12 @@ const FamilyHouseholdIdMeetingRoute =
     path: '/meeting',
     getParentRoute: () => FamilyHouseholdIdRoute,
   } as any)
+const FamilyHouseholdIdMeetingRoomRoute =
+  FamilyHouseholdIdMeetingRoomRouteImport.update({
+    id: '/meeting-room',
+    path: '/meeting-room',
+    getParentRoute: () => FamilyHouseholdIdRoute,
+  } as any)
 const FamilyHouseholdIdMoneyRoute = FamilyHouseholdIdMoneyRouteImport.update({
   id: '/money',
   path: '/money',
@@ -89,6 +96,7 @@ export interface FileRoutesByFullPath {
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
   '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
   '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
+  '/family/$householdId/meeting-room': typeof FamilyHouseholdIdMeetingRoomRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
@@ -101,6 +109,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
   '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
+  '/family/$householdId/meeting-room': typeof FamilyHouseholdIdMeetingRoomRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId': typeof FamilyHouseholdIdIndexRoute
@@ -115,6 +124,7 @@ export interface FileRoutesById {
   '/family/$householdId': typeof FamilyHouseholdIdRouteWithChildren
   '/internal/meeting-reminders': typeof InternalMeetingRemindersRoute
   '/family/$householdId/meeting': typeof FamilyHouseholdIdMeetingRouteWithChildren
+  '/family/$householdId/meeting-room': typeof FamilyHouseholdIdMeetingRoomRoute
   '/family/$householdId/money': typeof FamilyHouseholdIdMoneyRoute
   '/family/$householdId/settings': typeof FamilyHouseholdIdSettingsRoute
   '/family/$householdId/': typeof FamilyHouseholdIdIndexRoute
@@ -130,6 +140,7 @@ export interface FileRouteTypes {
     | '/family/$householdId'
     | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
+    | '/family/$householdId/meeting-room'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
@@ -142,6 +153,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
+    | '/family/$householdId/meeting-room'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId'
@@ -155,6 +167,7 @@ export interface FileRouteTypes {
     | '/family/$householdId'
     | '/internal/meeting-reminders'
     | '/family/$householdId/meeting'
+    | '/family/$householdId/meeting-room'
     | '/family/$householdId/money'
     | '/family/$householdId/settings'
     | '/family/$householdId/'
@@ -228,6 +241,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FamilyHouseholdIdMeetingRouteImport
       parentRoute: typeof FamilyHouseholdIdRoute
     }
+    '/family/$householdId/meeting-room': {
+      id: '/family/$householdId/meeting-room'
+      path: '/meeting-room'
+      fullPath: '/family/$householdId/meeting-room'
+      preLoaderRoute: typeof FamilyHouseholdIdMeetingRoomRouteImport
+      parentRoute: typeof FamilyHouseholdIdRoute
+    }
     '/family/$householdId/money': {
       id: '/family/$householdId/money'
       path: '/money'
@@ -269,6 +289,7 @@ const FamilyHouseholdIdMeetingRouteWithChildren =
 
 interface FamilyHouseholdIdRouteChildren {
   FamilyHouseholdIdMeetingRoute: typeof FamilyHouseholdIdMeetingRouteWithChildren
+  FamilyHouseholdIdMeetingRoomRoute: typeof FamilyHouseholdIdMeetingRoomRoute
   FamilyHouseholdIdMoneyRoute: typeof FamilyHouseholdIdMoneyRoute
   FamilyHouseholdIdSettingsRoute: typeof FamilyHouseholdIdSettingsRoute
   FamilyHouseholdIdIndexRoute: typeof FamilyHouseholdIdIndexRoute
@@ -276,6 +297,7 @@ interface FamilyHouseholdIdRouteChildren {
 
 const FamilyHouseholdIdRouteChildren: FamilyHouseholdIdRouteChildren = {
   FamilyHouseholdIdMeetingRoute: FamilyHouseholdIdMeetingRouteWithChildren,
+  FamilyHouseholdIdMeetingRoomRoute: FamilyHouseholdIdMeetingRoomRoute,
   FamilyHouseholdIdMoneyRoute: FamilyHouseholdIdMoneyRoute,
   FamilyHouseholdIdSettingsRoute: FamilyHouseholdIdSettingsRoute,
   FamilyHouseholdIdIndexRoute: FamilyHouseholdIdIndexRoute,

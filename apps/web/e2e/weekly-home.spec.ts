@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { jakartaToday, jakartaWeek } from "../src/features/ledger/jakarta-week";
+import {
+  formatWeek,
+  jakartaToday,
+  jakartaWeek,
+} from "../src/features/ledger/jakarta-week";
 import { verifyAndLogin, setupHousehold, signUp } from "./account-helpers";
 import { localMailLink } from "./local-mail";
 
@@ -112,6 +116,42 @@ test("home keeps its canvas, navigation, and agenda usable at phone and desktop 
   await expect
     .poll(() => new URL(page.url()).searchParams.get("week"))
     .toBe(jakartaWeek(jakartaToday()).previous);
+  await expect(page.getByLabel("What did the family agree on?")).toHaveCount(0);
+  await page.getByRole("link", { name: "Start weekly meeting" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Meeting room" }),
+  ).toBeInViewport();
+  await expect(page).toHaveURL(/\/meeting-room\?week=/);
+  const reviewWeek = jakartaWeek(jakartaWeek(jakartaToday()).previous!);
+  await expect(
+    page.getByText(formatWeek(reviewWeek), { exact: true }),
+  ).toBeVisible();
+  await expect(page.locator(".meeting-room-hero .goal-cow")).toBeVisible();
+  await expect(nav).toHaveCount(0);
+  await expect(
+    page.getByRole("navigation", { name: "Meeting room sections" }),
+  ).toHaveCount(0);
+  await page.screenshot({
+    path: testInfo.outputPath("meeting-room-390.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(
+    page.getByRole("heading", { name: "Meeting room" }),
+  ).toBeInViewport();
+  expect(await canvas.evaluate((el) => el.scrollWidth)).toBe(1440);
+  await page.screenshot({
+    path: testInfo.outputPath("meeting-room-1440.png"),
+    fullPage: true,
+  });
+  await page.setViewportSize({ width: 390, height: 844 });
+  const recap = page.getByLabel("What did the family agree on?");
+  await recap.tap();
+  await expect(recap).toBeFocused();
+  await page.getByRole("link", { name: "Back to agenda" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Weekly meeting" }),
+  ).toBeVisible();
   await page.goto(home);
   await signOut.click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();

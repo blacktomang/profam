@@ -55,10 +55,14 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
   await expect(
     page.getByText("No meeting schedule yet.", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Start weekly meeting" }).click();
+  await page.getByRole("link", { name: "Start weekly meeting" }).click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get("week"))
     .toBe(jakartaWeek(jakartaToday()).previous);
+  await expect(
+    page.getByRole("heading", { name: "Meeting room" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Back to agenda" }).click();
   await page.getByRole("link", { name: "Family settings" }).click();
   await scheduling.getByLabel("Weekly meeting day").selectOption("1");
   await saveSchedule();
@@ -81,10 +85,11 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
 
   await page.getByRole("link", { name: "Weekly meeting" }).click();
   await expect(page.getByText(/Next scheduled meeting: Monday/)).toBeVisible();
-  await page.getByRole("button", { name: "Start weekly meeting" }).click();
+  await page.getByRole("link", { name: "Start weekly meeting" }).click();
   await expect
     .poll(() => new URL(page.url()).searchParams.get("week"))
     .toBe(jakartaWeek(jakartaToday()).previous);
+  await page.getByRole("link", { name: "Back to agenda" }).click();
   await page.getByRole("link", { name: "Family settings" }).click();
   await page.getByLabel("Meeting time in Jakarta").fill("19:00");
   await page.getByRole("button", { name: "Save meeting schedule" }).click();
@@ -624,6 +629,7 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
   await page.goto(`${familyPath}/settings`);
   await member.goto(`${familyPath}/settings`);
   const meetingPath = `${familyPath}/meeting`;
+  const roomPath = `${familyPath}/meeting-room`;
   const pastMonday = jakartaWeek(jakartaToday()).previous!;
   const pastPath = `${meetingPath}?week=${pastMonday}`;
   const memberId = (await api.auth.getUser()).data.user!.id;
@@ -657,6 +663,10 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
   ).toEqual([]);
 
   await page.goto(pastPath);
+  await page.getByRole("link", { name: "Start weekly meeting" }).click();
+  await expect(page).toHaveURL(
+    new RegExp(`/meeting-room\\?week=${pastMonday}$`),
+  );
   await expect(page.getByText(/Rp\s*3[.,]000/).first()).toBeVisible();
   await page
     .getByLabel("What did the family agree on?")
@@ -668,6 +678,9 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
     .selectOption({ label: "Pilot member" });
   await page.getByRole("button", { name: "Save recap" }).click();
   await expect(page.getByRole("status")).toContainText("Meeting recap saved");
+  await expect(
+    page.getByRole("link", { name: "Return to weekly agenda" }),
+  ).toBeVisible();
   await expect(
     page.getByText("Earlier weekly recap", { exact: true }),
   ).toBeVisible();
@@ -705,10 +718,15 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
     }
   }
 
+  await page.getByRole("link", { name: "Back to agenda" }).click();
   await page.getByText("Change week", { exact: true }).click();
   await page.getByRole("link", { name: "Current week" }).click();
   await expect(
     page.getByRole("heading", { name: "Weekly meeting" }),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "Open room to write recap" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Meeting room" }),
   ).toBeVisible();
   for (const prompt of [
     "What came in and went out?",
@@ -777,7 +795,7 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
       .filter({ hasText: "Check the pantry together" }),
   ).toContainText("Done");
   const conflictWeek = jakartaWeek(pastMonday).previous!;
-  await page.goto(`${meetingPath}?week=${conflictWeek}`);
+  await page.goto(`${roomPath}?week=${conflictWeek}`);
   await page
     .getByLabel("What did the family agree on?")
     .fill("Draft from the owner");
@@ -802,7 +820,7 @@ test("owner reviews money, goals, and meeting recaps with invited adults", async
 
   const pendingMeeting = await page.context().newPage();
   await pendingMeeting.goto(
-    `${meetingPath}?week=${jakartaWeek(conflictWeek).previous!}`,
+    `${roomPath}?week=${jakartaWeek(conflictWeek).previous!}`,
   );
   await pendingMeeting
     .getByLabel("What did the family agree on?")

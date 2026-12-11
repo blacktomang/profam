@@ -353,11 +353,11 @@ a:not(.button):hover {
 }
 
 @media (max-width: 47.999rem) {
-  html:has(.household-shell) {
+  html:has(.family-nav) {
     scroll-padding-block-end: calc(5.375rem + env(safe-area-inset-bottom, 0px));
   }
 
-  .household-shell {
+  .household-shell:has(.family-nav) {
     padding-bottom: var(--mobile-nav-space);
   }
 

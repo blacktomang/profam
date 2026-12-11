@@ -40,6 +40,10 @@ function FamilyLayout() {
     from: "/family/$householdId/meeting",
     shouldThrow: false,
   });
+  const meetingRoom = useMatch({
+    from: "/family/$householdId/meeting-room",
+    shouldThrow: false,
+  });
   const settings = useMatch({
     from: "/family/$householdId/settings",
     shouldThrow: false,
@@ -64,29 +68,35 @@ function FamilyLayout() {
             {name}
           </p>
         </div>
-        <nav aria-label="Household" className="family-nav">
-          <Link
-            to="/family/$householdId"
-            params={params}
-            search={search}
-            activeOptions={{ exact: true, includeHash: true }}
-          >
-            <HouseIcon aria-hidden="true" size={22} className="ui-icon" />
-            Home
-          </Link>
-          <Link to="/family/$householdId/money" params={params} search={search}>
-            <CoinsIcon aria-hidden="true" size={22} className="ui-icon" />
-            Money
-          </Link>
-          <a {...goalsLink} aria-current={atGoals ? "location" : undefined}>
-            <TargetIcon aria-hidden="true" size={22} className="ui-icon" />
-            Goals
-          </a>
-        </nav>
+        {!meetingRoom && (
+          <nav aria-label="Household" className="family-nav">
+            <Link
+              to="/family/$householdId"
+              params={params}
+              search={search}
+              activeOptions={{ exact: true, includeHash: true }}
+            >
+              <HouseIcon aria-hidden="true" size={22} className="ui-icon" />
+              Home
+            </Link>
+            <Link
+              to="/family/$householdId/money"
+              params={params}
+              search={search}
+            >
+              <CoinsIcon aria-hidden="true" size={22} className="ui-icon" />
+              Money
+            </Link>
+            <a {...goalsLink} aria-current={atGoals ? "location" : undefined}>
+              <TargetIcon aria-hidden="true" size={22} className="ui-icon" />
+              Goals
+            </a>
+          </nav>
+        )}
         <SignOutButton />
       </header>
       <Outlet />
-      {!home && (
+      {!home && !meetingRoom && (
         <nav aria-label="More family tools" className="family-tools">
           {!meeting && (
             <Link to="/family/$householdId/meeting" params={{ householdId }}>

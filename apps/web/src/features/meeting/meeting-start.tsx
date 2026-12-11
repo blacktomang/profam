@@ -1,39 +1,18 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { FormFeedback } from "../../components/form-feedback";
-import { startMeeting } from "./meeting-functions";
+import { ArrowRightIcon } from "@phosphor-icons/react";
+import { Link } from "@tanstack/react-router";
+import { formatWeek, jakartaWeek } from "../ledger/jakarta-week";
 
 export function MeetingStart({
   householdId,
   upcoming,
   hasCalendar,
+  roomWeek,
 }: {
   householdId: string;
   upcoming: string | null;
   hasCalendar: boolean;
+  roomWeek: string;
 }) {
-  const navigate = useNavigate();
-  const [pending, setPending] = useState(false);
-  const [failed, setFailed] = useState(false);
-
-  async function start() {
-    setPending(true);
-    setFailed(false);
-    try {
-      const week = await startMeeting({ data: householdId });
-      if (!week) throw new Error("No completed week.");
-      await navigate({
-        to: "/family/$householdId/meeting",
-        params: { householdId },
-        search: { week },
-      });
-    } catch {
-      setFailed(true);
-    } finally {
-      setPending(false);
-    }
-  }
-
   return (
     <section className="card meeting-schedule">
       <div>
@@ -44,21 +23,26 @@ export function MeetingStart({
             : "No meeting schedule yet."}
         </p>
       </div>
-      {failed && (
-        <div className="meeting-schedule-note">
-          <FormFeedback message="Couldn't open the last completed week. Try again." />
-        </div>
-      )}
       <div className="links meeting-schedule-actions">
-        <button type="button" disabled={pending} onClick={start}>
+        <Link
+          to="/family/$householdId/meeting-room"
+          params={{ householdId }}
+          search={{ week: roomWeek }}
+          className="button"
+          aria-describedby="meeting-start-week"
+        >
           Start weekly meeting
-        </button>
+          <ArrowRightIcon aria-hidden size={18} />
+        </Link>
         {hasCalendar && (
           <a href={`/family/${householdId}/meeting/calendar.ics`}>
             Add to calendar
           </a>
         )}
       </div>
+      <p className="meeting-schedule-note" id="meeting-start-week">
+        Review {formatWeek(jakartaWeek(roomWeek))} in the meeting room.
+      </p>
       {hasCalendar && (
         <p className="meeting-schedule-note">
           If the schedule changes, replace the event in your calendar.

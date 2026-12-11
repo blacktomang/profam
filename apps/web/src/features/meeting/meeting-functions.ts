@@ -1,6 +1,4 @@
 import { createServerFn } from "@tanstack/react-start";
-import { requireHousehold } from "../../server/household-access.server";
-import { householdIdInput } from "../household/household-input";
 import { latestCompletedWeek } from "./meeting-schedule";
 import { householdWeekInput } from "../ledger/jakarta-week";
 import { meetingChange } from "./meeting-input";
@@ -23,9 +21,8 @@ export const saveMeeting = createServerFn({ method: "POST" })
         };
   });
 
-export const startMeeting = createServerFn({ method: "POST" })
-  .validator(householdIdInput)
-  .handler(async ({ data }) => {
-    await requireHousehold(data);
-    return latestCompletedWeek();
-  });
+export const loadMeetingRoom = createServerFn()
+  .validator(householdWeekInput)
+  .handler(({ data }) =>
+    loadMeetingForAdult(data.householdId, data.week ?? latestCompletedWeek()),
+  );
