@@ -47,7 +47,7 @@ test("verified account creates one household, recovers access, and is isolated f
   await setupHousehold(page, "Pilot household", "Pilot owner");
   const householdPath = new URL(page.url()).pathname;
   await page.goto("/account?mode=reset");
-  await page.getByLabel("Password", { exact: true }).fill("Should-Not-Change!");
+  await page.getByLabel("Password", { exact: true }).fill("Sh0uld-Not-Change!");
   await page.getByRole("button", { name: "Set a new password" }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Request a fresh password reset link.",
