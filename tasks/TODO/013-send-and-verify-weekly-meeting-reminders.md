@@ -13,3 +13,6 @@ After 011 and 012, send a separate reminder before each meeting. Production acti
 - [ ] Verify the hosted scheduler and sender before enabling production calendar emails and reminders.
 
 ## Work log
+
+- Task 026 verified the shared email design in the local inbox with calendar invitations. The local dispatch sent 15 dummy messages with RSVP attachments, and a repeat dispatch claimed zero. The email link opened the signed-in meeting.
+- The separate timed reminder and hosted pilot activation remain open under this task.
