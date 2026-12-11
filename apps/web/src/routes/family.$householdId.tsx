@@ -1,4 +1,19 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import {
+  CalendarBlankIcon,
+  CoinsIcon,
+  GearIcon,
+  HouseIcon,
+  TargetIcon,
+} from "@phosphor-icons/react";
+import {
+  createFileRoute,
+  Link,
+  Outlet,
+  useLinkProps,
+  useMatch,
+  useLocation,
+} from "@tanstack/react-router";
+import { ProfamWordmark } from "../components/profam-wordmark";
 import { SignOutButton } from "../features/account/sign-out-button";
 import { loadHousehold } from "../features/household/household-functions";
 
@@ -16,31 +31,81 @@ export const Route = createFileRoute("/family/$householdId")({
 
 function FamilyLayout() {
   const { id: householdId, name } = Route.useLoaderData();
+  const home = useMatch({ from: "/family/$householdId/", shouldThrow: false });
+  const money = useMatch({
+    from: "/family/$householdId/money",
+    shouldThrow: false,
+  });
+  const meeting = useMatch({
+    from: "/family/$householdId/meeting",
+    shouldThrow: false,
+  });
+  const settings = useMatch({
+    from: "/family/$householdId/settings",
+    shouldThrow: false,
+  });
+  const hash = useLocation({ select: (location) => location.hash });
+  const atGoals = Boolean(home && hash === "weekly-goals");
+  const params = { householdId };
+  const search = { week: home?.search.week ?? money?.search.week };
+  const goalsLink = useLinkProps({
+    to: "/family/$householdId",
+    params,
+    search,
+    hash: "weekly-goals",
+    activeOptions: { exact: true, includeHash: true },
+  });
   return (
-    <>
-      <div className="household-header">
-        <p className="context">{name}</p>
+    <div className="household-shell">
+      <header className="household-header">
+        <div className="household-brand">
+          <ProfamWordmark />
+          <p className="household-name" title={name}>
+            {name}
+          </p>
+        </div>
+        <nav aria-label="Household" className="family-nav">
+          <Link
+            to="/family/$householdId"
+            params={params}
+            search={search}
+            activeOptions={{ exact: true, includeHash: true }}
+          >
+            <HouseIcon aria-hidden="true" size={22} className="ui-icon" />
+            Home
+          </Link>
+          <Link to="/family/$householdId/money" params={params} search={search}>
+            <CoinsIcon aria-hidden="true" size={22} className="ui-icon" />
+            Money
+          </Link>
+          <a {...goalsLink} aria-current={atGoals ? "location" : undefined}>
+            <TargetIcon aria-hidden="true" size={22} className="ui-icon" />
+            Goals
+          </a>
+        </nav>
         <SignOutButton />
-      </div>
-      <nav aria-label="Household" className="family-nav">
-        <Link
-          to="/family/$householdId"
-          params={{ householdId }}
-          activeOptions={{ exact: true }}
-        >
-          This week
-        </Link>
-        <Link to="/family/$householdId/money" params={{ householdId }}>
-          Family money
-        </Link>
-        <Link to="/family/$householdId/meeting" params={{ householdId }}>
-          Weekly meeting
-        </Link>
-        <Link to="/family/$householdId/settings" params={{ householdId }}>
-          Family settings
-        </Link>
-      </nav>
+      </header>
       <Outlet />
-    </>
+      {!home && (
+        <nav aria-label="More family tools" className="family-tools">
+          {!meeting && (
+            <Link to="/family/$householdId/meeting" params={{ householdId }}>
+              <CalendarBlankIcon
+                aria-hidden="true"
+                size={20}
+                className="ui-icon"
+              />
+              Weekly meeting
+            </Link>
+          )}
+          {!settings && (
+            <Link to="/family/$householdId/settings" params={{ householdId }}>
+              <GearIcon aria-hidden="true" size={20} className="ui-icon" />
+              Family settings
+            </Link>
+          )}
+        </nav>
+      )}
+    </div>
   );
 }

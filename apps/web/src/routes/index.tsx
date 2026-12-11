@@ -43,8 +43,9 @@ function Home() {
                 <li key={id}>
                   <Link to="/family/$householdId" params={{ householdId: id }}>
                     <span>{name}</span>
-                    <span
-                      className="household-index-chevron"
+                    <CaretRightIcon
+                      className="ui-icon"
+                      size={18}
                       aria-hidden="true"
                     />
                   </Link>
@@ -62,3 +63,4 @@ function Home() {
     </div>
   );
 }
+import { CaretRightIcon } from "@phosphor-icons/react";

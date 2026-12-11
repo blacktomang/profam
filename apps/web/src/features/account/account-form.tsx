@@ -73,9 +73,10 @@ export function AccountForm({
         )}
         <form method="post" onSubmit={submit}>
           {mode !== "reset" && mode !== "verify" && (
-            <label>
-              Email
+            <div>
+              <label htmlFor="account-email">Email</label>
               <input
+                id="account-email"
                 name="email"
                 type="email"
                 autoComplete="email"
@@ -84,12 +85,13 @@ export function AccountForm({
                 aria-describedby={email ? "account-email-error" : undefined}
               />
               <FieldError id="account-email-error" errors={email} />
-            </label>
+            </div>
           )}
           {mode !== "forgot" && mode !== "verify" && (
-            <label>
-              Password
+            <div>
+              <label htmlFor="account-password">Password</label>
               <input
+                id="account-password"
                 name="password"
                 type="password"
                 autoComplete={
@@ -102,7 +104,7 @@ export function AccountForm({
                 }
               />
               <FieldError id="account-password-error" errors={password} />
-            </label>
+            </div>
           )}
           {feedback && <FormFeedback {...feedback} />}
           <button disabled={!hydrated || pending}>

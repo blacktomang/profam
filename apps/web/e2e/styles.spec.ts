@@ -23,7 +23,7 @@ test("feature styles accompany server HTML and load before client navigation pai
   await verifyAndLogin(page, email);
   await setupHousehold(page, "CSS pilot", "CSS owner");
   const family = new URL(page.url()).pathname.replace(/\/$/, "");
-  await page.getByRole("link", { name: "Weekly meeting" }).click();
+  await page.goto(`${family}/meeting`);
   const recap = "First line\nSecond line";
   await page.getByLabel("What did the family agree on?").fill(recap);
   await page.getByRole("button", { name: "Save recap" }).click();
@@ -63,6 +63,9 @@ test("feature styles accompany server HTML and load before client navigation pai
     await expect(
       navigating.getByRole("heading", { name: "Family settings" }),
     ).toBeVisible();
+    await expect(
+      navigating.getByRole("button", { name: "Send invitation" }),
+    ).toBeEnabled();
     expect(featureRequests).toEqual([]);
 
     let releaseStylesheet = () => {};

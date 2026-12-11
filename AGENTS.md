@@ -2,6 +2,7 @@
 
 Use [the pilot PRD](docs/PRD.md) for product scope and release acceptance. Use [TECHTACKS.md](TECHTACKS.md) for the proposed stack and technical decisions.
 Follow the [code conventions](docs/ARCHITECTURE.md) for file layout, naming, UI, and server boundaries. Use the first existing feature that matches the work as a reference.
+For the Profam visual revamp, use the [approved design direction and mobile and desktop references](design.md#approved-revamp-direction) alongside tasks 018–026.
 Use the [task workflow](tasks/README.md) for work received through the agent queue. Automatically commit task changes locally after review and all applicable acceptance checks pass.
 
 ## Pilot scope

@@ -1,5 +1,6 @@
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
+import { DownloadSimpleIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import { FormFeedback } from "../../components/form-feedback";
 import { featureStylePrecedence } from "../../feature-styles";
 import ledgerCss from "./ledger-list.css?url&no-inline";
@@ -46,7 +47,10 @@ export function LedgerList({
       <h2>Transactions</h2>
       {feedback && <FormFeedback {...feedback} />}
       {ledger.entries.length === 0 ? (
-        <p className="ledger-empty">No transactions in this week.</p>
+        <p className="ledger-empty">
+          No transactions this week. Add shared income or an expense to see it
+          here.
+        </p>
       ) : (
         <ul className="records ledger-entries">
           {ledger.entries.map((entry) => (
@@ -63,6 +67,19 @@ export function LedgerList({
                   </span>
                 </div>
                 <span className="ledger-amount">
+                  {entry.kind === "income" ? (
+                    <DownloadSimpleIcon
+                      aria-hidden="true"
+                      className="ui-icon"
+                      size={18}
+                    />
+                  ) : (
+                    <UploadSimpleIcon
+                      aria-hidden="true"
+                      className="ui-icon"
+                      size={18}
+                    />
+                  )}
                   {formatRupiah(entry.amount)}
                 </span>
               </div>

@@ -1,0 +1,30 @@
+diff --git a/dist/esm/hydrateStart.js b/dist/esm/hydrateStart.js
+index 5eb5f72c565d9943dd8df8053852913306ee1b66..6a5ed96b15386d6b87922c19779ed6a4ff905712 100644
+--- a/dist/esm/hydrateStart.js	
++++ b/dist/esm/hydrateStart.js	
+@@ -4,7 +4,10 @@ import { hydrateStart } from "@tanstack/start-client-core/client";
+ * React-specific wrapper for hydrateStart that signals hydration completion
+ */
+ function hydrateStart$1() {
+-	return hydrateStart().finally(() => window.$_TSR?.h());
++	const bootstrap = window.$_TSR;
++	return hydrateStart().finally(() => {
++		if (window.$_TSR === bootstrap) bootstrap?.h();
++	});
+ }
+ export { hydrateStart$1 as hydrateStart };
+ 
+diff --git a/src/hydrateStart.ts b/src/hydrateStart.ts
+index 21f1fa2039251d8d1871c7af91db437812de475a..ca13bf08df943c8822ec7feef6c83686c353e783 100644
+--- a/src/hydrateStart.ts	
++++ b/src/hydrateStart.ts	
+@@ -5,5 +5,8 @@ import type { AnyRouter } from '@tanstack/router-core'
+  * React-specific wrapper for hydrateStart that signals hydration completion
+  */
+ export function hydrateStart(): Promise<AnyRouter> {
+-  return coreHydrateStart().finally(() => window.$_TSR?.h())
++  const bootstrap = window.$_TSR
++  return coreHydrateStart().finally(() => {
++    if (window.$_TSR === bootstrap) bootstrap?.h()
++  })
+ }

@@ -1,0 +1,142 @@
+.weekly-home {
+  display: grid;
+  gap: var(--space-layout);
+  margin-block: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.weekly-home > * {
+  min-width: 0;
+}
+
+.weekly-home h2 {
+  margin: 0;
+}
+
+.home-card-heading,
+.home-row,
+.home-link {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.home-card-heading {
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+
+.home-card-heading .button {
+  padding-inline: 0.625rem;
+  font-size: 0.875rem;
+}
+
+.home-link {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 2.75rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.home-link:hover {
+  text-decoration: underline;
+}
+
+.home-goal-label {
+  margin: 0;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-tag);
+  background: var(--color-peach);
+  font-size: 0.875rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.home-featured-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(5rem, 29%, 10rem);
+  gap: 0.625rem;
+  align-items: center;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.home-featured-goal h3 {
+  font-size: clamp(1.175rem, 3vw, 1.75rem);
+  text-wrap: initial;
+}
+
+.home-other-goals {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0.875rem 0 0;
+  list-style: none;
+}
+
+.home-other-goals li {
+  padding: 0.55rem 0.75rem;
+  background: var(--color-neutral-soft);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.home-other-goals .goal-status {
+  margin-inline-start: 0.5rem;
+}
+
+.home-meeting {
+  border-color: transparent;
+  background: var(--color-tint);
+}
+
+.home-meeting p {
+  margin-top: 0.25rem;
+}
+
+.home-meeting .button {
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.home-takeaway p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.home-follow-up {
+  margin-top: 0.625rem;
+}
+
+.home-transaction {
+  margin-top: 0.5rem;
+}
+
+@media (min-width: 56rem) {
+  .weekly-home {
+    grid-template-columns: minmax(0, 1.52fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .weekly-home h2 {
+    font-size: clamp(1.6rem, 2.25vw, 2rem);
+  }
+
+  .weekly-home p,
+  .home-link {
+    font-size: 1.125rem;
+  }
+
+  .weekly-home .home-goal-label {
+    font-size: 1rem;
+  }
+
+  .home-featured-goal {
+    grid-template-columns: minmax(0, 1fr) clamp(9rem, 29%, 12rem);
+  }
+
+  .home-page-heading h1 {
+    font-size: clamp(2.5rem, 3.6vw, 3.25rem);
+  }
+}

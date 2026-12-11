@@ -72,22 +72,21 @@ export function MeetingView({
         hasCalendar={meeting.hasCalendar}
       />
       {feedback?.operation === "complete" && <FormFeedback {...feedback} />}
-      <section className="card panel-tint">
-        <h2>{meeting.recap ? "Totals discussed" : "Shared money"}</h2>
-        <MoneyTotals totals={meeting.recap?.totals ?? meeting.totals} />
-      </section>
       <div className="workspace-grid meeting-workspace">
         <div className="workspace-stack">
-          <section className="card">
-            <h2>Discussion prompts</h2>
-            <ul className="records">
+          <section className="card panel-tint">
+            <h2>{meeting.recap ? "Totals discussed" : "Shared money"}</h2>
+            <MoneyTotals totals={meeting.recap?.totals ?? meeting.totals} />
+            <ul className="meeting-prompts">
               <li>What came in and went out?</li>
               <li>What could we save or earn next week?</li>
-              <li>What did each person learn or need help with?</li>
             </ul>
           </section>
           <section className="card">
             <h2>Weekly goals</h2>
+            <p className="meeting-prompt">
+              What did each person learn or need help with?
+            </p>
             {meeting.goals.length === 0 && (
               <p>No goals recorded for this week.</p>
             )}
@@ -108,8 +107,13 @@ export function MeetingView({
               onDone={finish}
             />
           </section>
-          <section className="card">
-            <h2>Meeting recap</h2>
+          <section
+            className="card"
+            id="meeting-recap"
+            tabIndex={-1}
+            aria-labelledby="meeting-recap-title"
+          >
+            <h2 id="meeting-recap-title">Meeting recap</h2>
             {feedback?.operation === "recap" && <FormFeedback {...feedback} />}
             {feedback?.openSaved && !meeting.recap && (
               <button
@@ -162,7 +166,7 @@ function MeetingActions({
   ) : (
     <ul className="records">
       {actions.map((action) => (
-        <li key={action.id}>
+        <li key={action.id} id={`action-${action.id}`} tabIndex={-1}>
           <strong>{action.description}</strong>
           <span className="meeting-action-meta">
             <span>{action.assignee}</span>

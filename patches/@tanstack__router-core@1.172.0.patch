@@ -1,0 +1,35 @@
+diff --git a/dist/cjs/ssr/tsrScript.cjs b/dist/cjs/ssr/tsrScript.cjs
+index 39358a614d95ae9fcd344410b78cb08816000e67..701b521b3fb05cb191fa658960345a0e708058f1 100644
+--- a/dist/cjs/ssr/tsrScript.cjs	
++++ b/dist/cjs/ssr/tsrScript.cjs	
+@@ -1,5 +1,5 @@
+ // src/ssr/tsrScript.ts?script-string
+-var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
++var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
+ exports.default = tsrScript_default;
+ 
+ //# sourceMappingURL=tsrScript.cjs.map
+diff --git a/dist/esm/ssr/tsrScript.js b/dist/esm/ssr/tsrScript.js
+index fba30b31811a997600c99d2732d54d1f79637c64..8ab62614106dee28d973b3399a25b08315f943bf 100644
+--- a/dist/esm/ssr/tsrScript.js	
++++ b/dist/esm/ssr/tsrScript.js	
+@@ -1,5 +1,5 @@
+ // src/ssr/tsrScript.ts?script-string
+-var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
++var tsrScript_default = "self.$_TSR={h(){this.hydrated=!0,this.c()},e(){this.streamEnded=!0,this.c()},c(){this.hydrated&&this.streamEnded&&self.$_TSR===this&&(delete self.$_TSR,delete self.$R.tsr)},p(e){this.initialized?e():this.buffer.push(e)},buffer:[]}";
+ export { tsrScript_default as default };
+ 
+ //# sourceMappingURL=tsrScript.js.map
+diff --git a/src/ssr/tsrScript.ts b/src/ssr/tsrScript.ts
+index 69c9abe05d5c07e0d5bc3abbfae356ebf9fe419f..c46c0a8363d9146566923da762233d1d06c55615 100644
+--- a/src/ssr/tsrScript.ts	
++++ b/src/ssr/tsrScript.ts	
+@@ -8,7 +8,7 @@ self.$_TSR = {
+     this.c()
+   },
+   c() {
+-    if (this.hydrated && this.streamEnded) {
++    if (this.hydrated && this.streamEnded && self.$_TSR === this) {
+       delete self.$_TSR
+       delete self.$R['tsr']
+     }

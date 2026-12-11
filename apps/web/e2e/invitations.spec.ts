@@ -21,14 +21,15 @@ async function accept(page: Page, name: string) {
   await page.getByRole("button", { name: "Accept invitation" }).click();
 }
 
-test("owner resends, revokes, and removes an invited adult with current access", async ({
+test("owner reviews money, goals, and meeting recaps with invited adults", async ({
   page,
   browser,
-}) => {
-  test.setTimeout(75_000);
+}, testInfo) => {
+  test.setTimeout(120_000);
   const ownerEmail = `owner-${crypto.randomUUID()}@example.test`;
   const memberEmail = `member-${crypto.randomUUID()}@example.test`;
-  const revokeEmail = `revoke-${crypto.randomUUID()}@example.test`;
+  const revokeEmail = `revoke-a-long-email-${crypto.randomUUID()}@invitations.example.test`;
+  const secondEmail = `second-${crypto.randomUUID()}@example.test`;
   const family = "Invitation pilot";
   const notice = /Join a household on Profam/i;
   const confirmation = /Confirm (your signup|your email)/i;
@@ -136,6 +137,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
   ).toHaveLength(1);
   const replacement = first;
   const revoked = await send(revokeEmail);
+  const secondInvite = await send(secondEmail);
   const row = page.getByRole("listitem").filter({ hasText: revokeEmail });
   await row.getByRole("button", { name: "Cancel invitation" }).click();
   const dialog = page.getByRole("dialog");
@@ -176,6 +178,19 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await member.goto(replacement);
   await accept(member, "Pilot member");
   await expect(member.getByText(family, { exact: true })).toBeVisible();
+  const secondAdult = await browser.newPage({
+    baseURL: "http://127.0.0.1:4173",
+    viewport: { width: 1440, height: 900 },
+  });
+  await secondAdult.goto(secondInvite);
+  const secondSignup = await secondAdult
+    .getByRole("link", { name: "Create an account" })
+    .getAttribute("href");
+  await signUp(secondAdult, secondEmail, secondSignup!);
+  await secondAdult.goto(await localMailLink(secondEmail, confirmation));
+  await verifyAndLogin(secondAdult, secondEmail);
+  await accept(secondAdult, "Second invited adult");
+  await expect(secondAdult.getByText(family, { exact: true })).toBeVisible();
 
   const api = createClient(
     process.env.SUPABASE_URL!,
@@ -335,21 +350,29 @@ test("owner resends, revokes, and removes an invited adult with current access",
     .selectOption({ label: "Pilot member" });
   await renamed.getByRole("button", { name: "Save assignment" }).click();
   await expect(renamed).toContainText("Assigned to Pilot member");
-  await page.getByRole("link", { name: "This week" }).click();
-  await expect(page.getByLabel("Date", { exact: true })).toHaveValue(
+  await page.getByRole("link", { name: "Home", exact: true }).click();
+  await page.getByRole("link", { name: "Add transaction" }).click();
+  const addTransaction = page.getByRole("region", { name: "Add transaction" });
+  await expect(addTransaction.getByLabel("Date", { exact: true })).toHaveValue(
     jakartaToday(),
   );
-  await page.getByLabel("Type", { exact: true }).selectOption("income");
-  await page.getByLabel("Label", { exact: true }).fill("Pilot income");
-  await page.getByLabel("Rupiah amount", { exact: true }).fill("1.5");
-  await page.getByRole("button", { name: "Add transaction" }).click();
+  await addTransaction
+    .getByLabel("Type", { exact: true })
+    .selectOption("income");
+  await addTransaction
+    .getByLabel("Label", { exact: true })
+    .fill("Pilot income");
+  await addTransaction.getByLabel("Rupiah amount", { exact: true }).fill("1.5");
+  await addTransaction.getByRole("button", { name: "Add transaction" }).click();
   await expect(
     page.getByText("Enter a positive whole-rupiah amount.", { exact: true }),
   ).toBeVisible();
-  await expect(page.getByLabel("Label", { exact: true })).toHaveValue(
+  await expect(addTransaction.getByLabel("Label", { exact: true })).toHaveValue(
     "Pilot income",
   );
-  await page.getByLabel("Rupiah amount", { exact: true }).fill("12000");
+  await addTransaction
+    .getByLabel("Rupiah amount", { exact: true })
+    .fill("12000");
   let lostResponse = false;
   await page.route("**/_serverFn/**", async (route) => {
     if (!lostResponse && route.request().method() === "POST") {
@@ -361,24 +384,29 @@ test("owner resends, revokes, and removes an invited adult with current access",
     }
     await route.continue();
   });
-  await page.getByRole("button", { name: "Add transaction" }).click();
+  await addTransaction.getByRole("button", { name: "Add transaction" }).click();
   await expect(page.getByRole("alert")).toContainText(
     "Couldn't confirm the save",
   );
   await page.unroute("**/_serverFn/**");
   await page.reload();
-  await expect(page.getByLabel("Label", { exact: true })).toHaveValue(
+  await expect(addTransaction.getByLabel("Label", { exact: true })).toHaveValue(
     "Pilot income",
   );
-  await page.getByRole("button", { name: "Add transaction" }).click();
+  await addTransaction.getByRole("button", { name: "Add transaction" }).click();
   await expect(page.getByRole("status")).toContainText("already saved");
-  await page.getByLabel("Type", { exact: true }).selectOption("expense");
-  await page.getByLabel("Label", { exact: true }).fill("Pilot expense");
-  await page.getByLabel("Rupiah amount", { exact: true }).fill("2000");
-  await page.getByRole("button", { name: "Add transaction" }).click();
+  await addTransaction
+    .getByLabel("Type", { exact: true })
+    .selectOption("expense");
+  await addTransaction
+    .getByLabel("Label", { exact: true })
+    .fill("Pilot expense");
+  await addTransaction
+    .getByLabel("Rupiah amount", { exact: true })
+    .fill("2000");
+  await addTransaction.getByRole("button", { name: "Add transaction" }).click();
   await expect(page.getByRole("status")).toContainText("Transaction added");
 
-  await page.getByRole("link", { name: "Family money" }).click();
   await expect(
     page.getByRole("listitem").filter({ hasText: "Pilot income" }),
   ).toHaveCount(1);
@@ -423,12 +451,24 @@ test("owner resends, revokes, and removes an invited adult with current access",
   );
   await member.reload();
   await expect(member.getByText(/Rp\s*13[.,]000/)).toBeVisible();
+  await member.getByText("Change week", { exact: true }).click();
   await member.getByRole("link", { name: "Previous week" }).click();
-  await expect(member.getByText("No transactions in this week.")).toBeVisible();
+  await expect(member.getByText(/No transactions this week/)).toBeVisible();
 
   const expense = page
     .getByRole("listitem")
     .filter({ hasText: "Pilot expense" });
+  const currentLedgerWeek = jakartaWeek(jakartaToday());
+  const lastSunday = jakartaWeek(currentLedgerWeek.previous!).sunday;
+  await expense.getByText("Correct transaction", { exact: true }).click();
+  await expense.getByLabel("Date", { exact: true }).fill(lastSunday);
+  await expense.getByRole("button", { name: "Save correction" }).click();
+  await expect(expense).toHaveCount(0);
+  await page.getByText("Change week", { exact: true }).click();
+  await page.getByRole("link", { name: "Previous week" }).click();
+  await expect(expense).toBeVisible();
+  await member.reload();
+  await expect(member.locator(".money-totals")).toContainText("2.000");
   page.once("dialog", (dialog) => dialog.dismiss());
   await expense.getByRole("button", { name: "Delete transaction" }).click();
   await expect(expense).toBeVisible();
@@ -437,7 +477,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(expense).toHaveCount(0);
   await page.goto(`${familyPath}/settings`);
   await member.goto(`${familyPath}/settings`);
-  await page.getByRole("link", { name: "This week" }).click();
+  await page.getByRole("link", { name: "Goals", exact: true }).click();
   const ownerGoal = page.getByRole("article").filter({
     has: page.getByRole("heading", { name: "Pilot owner", exact: true }),
   });
@@ -461,7 +501,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
       .filter({ hasText: "We listed the ingredients" }),
   ).toBeVisible();
 
-  await member.getByRole("link", { name: "This week" }).click();
+  await member.getByRole("link", { name: "Goals", exact: true }).click();
   const childGoal = member.getByRole("article").filter({
     has: member.getByRole("heading", { name: "Renamed child", exact: true }),
   });
@@ -469,6 +509,25 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await childGoal.getByLabel("Goal title").fill("Choose a book");
   await childGoal.getByRole("button", { name: "Save goal" }).click();
   await expect(childGoal.getByRole("status")).toContainText("Goal saved");
+  await secondAdult.goto(familyPath);
+  const readOnlyChildGoal = secondAdult.getByRole("article").filter({
+    has: secondAdult.getByRole("heading", {
+      name: "Renamed child",
+      exact: true,
+    }),
+  });
+  await expect(readOnlyChildGoal).toContainText("Choose a book");
+  await expect(
+    readOnlyChildGoal.getByText("Edit goal", { exact: true }),
+  ).toHaveCount(0);
+  await secondAdult.getByRole("link", { name: "Family settings" }).click();
+  await expect(
+    secondAdult.getByRole("heading", { name: "Adults" }),
+  ).toBeVisible();
+  await expect(
+    secondAdult.getByRole("heading", { name: "Invitations" }),
+  ).toHaveCount(0);
+  await secondAdult.close();
   const source = await api
     .from("weekly_goals")
     .select("id,adult_id")
@@ -520,7 +579,9 @@ test("owner resends, revokes, and removes an invited adult with current access",
   expect(crossFamilyGoal.error?.code).toBe("42501");
 
   await page.reload();
-  await expect(page.getByText("Choose a book", { exact: true })).toBeVisible();
+  await expect(
+    page.locator("#weekly-goals").getByText("Choose a book", { exact: true }),
+  ).toBeVisible();
   await expect(
     page
       .getByRole("article")
@@ -543,6 +604,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
   await expect(ownerGoal.getByRole("alert")).toContainText(
     "already has a goal for next week",
   );
+  await page.getByText("Change week", { exact: true }).click();
   await page.getByRole("link", { name: "Next week" }).click();
   await expect(
     page.getByText("Next step: Draft a shopping list", { exact: true }),
@@ -552,6 +614,7 @@ test("owner resends, revokes, and removes an invited adult with current access",
       .getByRole("definition")
       .filter({ hasText: "We listed the ingredients" }),
   ).toHaveCount(0);
+  await page.getByText("Change week", { exact: true }).click();
   await page.getByRole("link", { name: "Current week" }).click();
   await expect(
     page
@@ -609,6 +672,40 @@ test("owner resends, revokes, and removes an invited adult with current access",
     page.getByText("Earlier weekly recap", { exact: true }),
   ).toBeVisible();
 
+  const storageState = await page.context().storageState();
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    const preview = await browser.newContext({
+      storageState,
+      viewport: { width, height },
+      deviceScaleFactor: 1,
+      isMobile: width < 600,
+      hasTouch: width < 600,
+    });
+    try {
+      const home = await preview.newPage();
+      await home.goto(new URL(familyPath, page.url()).href);
+      await expect(
+        home.getByRole("heading", { name: "Choose a book" }),
+      ).toBeVisible();
+      await expect(
+        home.getByText("Use what we have first", { exact: true }).first(),
+      ).toBeVisible();
+      await expect(
+        home.getByRole("link", { name: /Check the pantry together/ }),
+      ).toBeVisible();
+      await home.screenshot({
+        path: testInfo.outputPath(`populated-home-${width}.png`),
+        fullPage: true,
+      });
+    } finally {
+      await preview.close();
+    }
+  }
+
+  await page.getByText("Change week", { exact: true }).click();
   await page.getByRole("link", { name: "Current week" }).click();
   await expect(
     page.getByRole("heading", { name: "Weekly meeting" }),

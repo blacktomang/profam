@@ -1,11 +1,15 @@
 import { defineConfig, devices } from "@playwright/test";
 
+const iphone = process.env.PROFAM_TEST_BROWSER === "webkit";
+
 export default defineConfig({
   testDir: "./e2e",
   use: {
-    ...devices["Pixel 7"],
+    ...devices[iphone ? "iPhone 13" : "Pixel 7"],
     baseURL: "http://127.0.0.1:4173",
-    launchOptions: { executablePath: process.env.PROFAM_CHROMIUM_PATH },
+    launchOptions: iphone
+      ? undefined
+      : { executablePath: process.env.PROFAM_CHROMIUM_PATH },
   },
   webServer: {
     command: "pnpm start",

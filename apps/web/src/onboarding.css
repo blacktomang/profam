@@ -1,5 +1,3 @@
-/* Hallmark · redesign: full · shape: app screen · theme: Dose · signature: the household entry index */
-/* Critique · Give each entry screen one heading and an unobstructed action. */
 .entry-layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -7,7 +5,6 @@
   margin: clamp(0.75rem, 3vw, 2.5rem) auto 0;
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-surface);
   background: var(--color-surface);
 }
 
@@ -16,8 +13,7 @@
   padding: clamp(1rem, 3vw, 1.75rem) clamp(1.5rem, 4vw, 2.25rem);
   border-radius: calc(var(--radius-panel) - 1px) calc(var(--radius-panel) - 1px)
     0 0;
-  background: color-mix(in oklab, var(--color-tint) 76%, var(--color-paper));
-  box-shadow: var(--shadow-tray);
+  background: var(--color-tint);
   color: var(--color-accent-hover);
 }
 
@@ -49,6 +45,10 @@
   width: 100%;
 }
 
+.entry-content form label[for] {
+  margin-bottom: 0.375rem;
+}
+
 .entry-content .links {
   column-gap: 1.25rem;
   row-gap: 0.25rem;
@@ -70,7 +70,7 @@
   max-width: 45ch;
   margin-bottom: 1.25rem;
   color: var(--color-muted);
-  font-size: 1.25rem;
+  font-size: 1.125rem;
 }
 
 .household-index {
@@ -80,7 +80,7 @@
 }
 
 .household-index li + li {
-  border-top: 1px solid var(--color-line);
+  margin-top: 0.625rem;
 }
 
 .household-index a {
@@ -90,6 +90,8 @@
   gap: 0.875rem;
   min-height: 2.75rem;
   padding: 0.875rem 0.625rem;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
   color: var(--color-accent-hover);
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -99,15 +101,6 @@
 .household-index a:hover {
   background: var(--color-tint);
   text-decoration: underline;
-}
-
-.household-index-chevron {
-  width: 0.5rem;
-  height: 0.5rem;
-  margin-right: 0.1875rem;
-  border-top: 2px solid;
-  border-right: 2px solid;
-  transform: rotate(45deg);
 }
 
 .entry-page-actions {
@@ -120,19 +113,5 @@
 @media (max-width: 42rem) {
   .entry-heading h1 {
     font-size: 1.875rem;
-  }
-}
-
-@media (min-width: 43rem) {
-  .home-intro {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    max-width: 55rem;
-  }
-
-  .home-intro .entry-heading {
-    display: grid;
-    align-items: center;
-    border-radius: calc(var(--radius-panel) - 1px) 0 0
-      calc(var(--radius-panel) - 1px);
   }
 }

@@ -26,6 +26,11 @@
   font-variant-numeric: tabular-nums;
 }
 
+.ledger-amount .ui-icon {
+  margin-inline-end: 0.375rem;
+  vertical-align: -0.2rem;
+}
+
 .ledger-actions {
   display: grid;
   justify-items: start;
@@ -45,4 +50,14 @@
 .ledger-empty {
   padding-block: 0.75rem;
   color: var(--color-muted);
+}
+
+@media (max-width: 26rem) {
+  .ledger-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ledger-amount {
+    text-align: start;
+  }
 }

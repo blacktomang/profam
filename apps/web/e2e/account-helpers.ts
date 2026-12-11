@@ -8,6 +8,12 @@ export async function signUp(
   path = "/account?mode=signup",
 ) {
   await page.goto(path);
+  await expect(
+    page.getByRole("heading", { name: "Create an account" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Create an account" }),
+  ).toBeEnabled();
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Create an account" }).click();
@@ -42,6 +48,8 @@ export async function verifyAndLogin(page: Page, email: string) {
     page.getByRole("heading", { name: "Email verified" }),
   ).toBeVisible();
   await page.getByRole("link", { name: "Go to login" }).click();
+  await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
   await page.getByLabel("Email", { exact: true }).fill(email);
   await page.getByLabel("Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Sign in" }).click();

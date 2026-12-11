@@ -25,7 +25,7 @@ function FamilySettings() {
       <header className="page-heading">
         <h1>Family settings</h1>
       </header>
-      <div className="workspace-grid">
+      <div className="workspace-grid family-settings">
         <div className="workspace-stack">
           <AdultSettings householdId={householdId} settings={settings} />
           <ChildSettings householdId={householdId} settings={settings} />

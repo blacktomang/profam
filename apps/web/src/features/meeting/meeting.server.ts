@@ -3,6 +3,7 @@ import { dayjs } from "../../dates";
 import { readMeetingSchedule } from "./meeting-schedule.server";
 import { nextMeeting } from "./meeting-schedule";
 import { requireHousehold } from "../../server/household-access.server";
+import type { RequestSupabase } from "../../server/supabase.server";
 import { readGoalsWeek } from "../goals/goals.server";
 import { jakartaToday, jakartaWeek } from "../ledger/jakarta-week";
 import { readLedgerWeek } from "../ledger/ledger.server";
@@ -20,6 +21,64 @@ type ActionRow = {
   assigned_to: string;
   completed_at: string | null;
 };
+
+export async function readMeetingOverview(
+  supabase: RequestSupabase,
+  householdId: string,
+  monday: string,
+  now: ReturnType<typeof dayjs>,
+) {
+  const [recap, openAction, schedule] = await Promise.all([
+    supabase
+      .from("meeting_recaps")
+      .select("summary,week_start")
+      .eq("household_id", householdId)
+      .lte("week_start", monday)
+      .order("week_start", { ascending: false })
+      .limit(1)
+      .maybeSingle<{ summary: string; week_start: string }>(),
+    supabase
+      .from("meeting_actions")
+      .select("id,week_start,description,assigned_to")
+      .eq("household_id", householdId)
+      .lte("week_start", monday)
+      .is("completed_at", null)
+      .order("week_start")
+      .order("position")
+      .limit(1)
+      .maybeSingle<Omit<ActionRow, "completed_at">>(),
+    readMeetingSchedule(supabase, householdId),
+  ]);
+  if (recap.error || openAction.error)
+    throw new Error("Couldn't load the meeting overview.");
+
+  const action = openAction.data;
+  const assignee = action
+    ? await supabase
+        .from("memberships")
+        .select("display_name")
+        .eq("household_id", householdId)
+        .eq("user_id", action.assigned_to)
+        .maybeSingle<{ display_name: string }>()
+    : null;
+  if (assignee?.error) throw new Error("Couldn't load the follow-up owner.");
+  const upcoming = schedule && nextMeeting(schedule, now);
+  return {
+    upcoming: upcoming
+      ? (upcoming.instant?.format("ddd, D MMM · HH:mm [WIB]") ??
+        dayjs.utc(`${upcoming.date}T00:00:00.000Z`).format("ddd, D MMM"))
+      : null,
+    recap: recap.data,
+    action: action
+      ? {
+          id: action.id,
+          week: action.week_start,
+          description: action.description,
+          assignee: assignee?.data?.display_name ?? "Adult",
+        }
+      : null,
+  };
+}
 
 export async function loadMeetingForAdult(
   householdId: string,

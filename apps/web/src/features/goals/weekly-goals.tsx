@@ -49,29 +49,36 @@ export function WeeklyGoals({
   ];
 
   return (
-    <section className="card">
+    <section
+      className="card"
+      id="weekly-goals"
+      tabIndex={-1}
+      aria-labelledby="weekly-goals-title"
+    >
       <link
         rel="stylesheet"
         href={goalRecordCss}
         precedence={featureStylePrecedence}
       />
-      <h2>Weekly goals</h2>
+      <h2 id="weekly-goals-title">Weekly goals</h2>
       {data.goals.length === 0 && <p>No goals recorded for this week.</p>}
-      {records.map(({ key, goal, name, person }) => (
-        <article key={key} className="goal-record">
-          <h3>{name}</h3>
-          {goal && <GoalDetails goal={goal} />}
-          {person && (
-            <GoalEditor
-              householdId={householdId}
-              person={person}
-              week={data.week.monday}
-              goal={goal}
-              canCarry={Boolean(data.week.next)}
-            />
-          )}
-        </article>
-      ))}
+      <div className="weekly-goal-records">
+        {records.map(({ key, goal, name, person }) => (
+          <article key={key} className="goal-record">
+            <h3>{name}</h3>
+            {goal && <GoalDetails goal={goal} />}
+            {person && (
+              <GoalEditor
+                householdId={householdId}
+                person={person}
+                week={data.week.monday}
+                goal={goal}
+                canCarry={Boolean(data.week.next)}
+              />
+            )}
+          </article>
+        ))}
+      </div>
     </section>
   );
 }

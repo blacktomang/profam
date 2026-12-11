@@ -1,6 +1,3 @@
-/* Hallmark · v2.0.0 · theme: Dose (by request) · dose: white · shape: app screen · genre: modern-minimal · posture: committed · redesign: restyle · built: Profam · idea: the household week leads, with actions beside the records they affect */
-/* Hallmark critique · Keep ink and moulded green controls distinct from the softly tinted weekly records. */
-/* Hallmark finish review · Use tabular Instrument Sans for every ledger amount. */
 @import "@fontsource-variable/schibsted-grotesk";
 @import "@fontsource-variable/instrument-sans";
 @import "./tokens.css";
@@ -9,7 +6,7 @@
 :root {
   font-family: var(--font-body);
   line-height: 1.5;
-  background: var(--color-paper) var(--texture-paper);
+  background: var(--color-paper);
   color: var(--color-ink);
   accent-color: var(--color-accent);
   scrollbar-color: var(--color-muted) var(--color-paper);
@@ -39,8 +36,7 @@ body {
 }
 
 .site-header {
-  border-bottom: 1px solid var(--color-line);
-  background: var(--color-surface);
+  background: var(--color-paper);
   color: var(--color-ink);
 }
 
@@ -48,14 +44,6 @@ body {
   display: flex;
   align-items: center;
   min-block-size: 4rem;
-}
-
-.wordmark {
-  font-size: 1.5rem;
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1;
 }
 
 main {
@@ -67,7 +55,6 @@ main {
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-panel);
-  box-shadow: var(--shadow-surface);
   padding: clamp(1rem, 3vw, 1.75rem);
 }
 
@@ -170,13 +157,11 @@ button,
   align-items: center;
   justify-content: center;
   border: 1px solid var(--color-accent-hover);
-  border-block-end-width: 3px;
   border-radius: var(--radius-control);
   padding: 0.625rem 1rem;
   font: inherit;
   font-weight: 650;
   background: var(--color-accent);
-  box-shadow: inset 0 1px 0 var(--color-glint);
   color: var(--color-accent-ink);
   cursor: pointer;
   text-align: center;
@@ -190,7 +175,6 @@ button:not(:disabled):hover,
 button:not(:disabled):active,
 .button:active {
   background: var(--color-accent-active);
-  transform: translateY(1px);
 }
 
 button:disabled,
@@ -276,61 +260,148 @@ a:not(.button):hover {
   margin-block: 0.5rem 0;
 }
 
-.household-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.875rem;
+.household-shell {
+  --mobile-nav-space: calc(5.375rem + env(safe-area-inset-bottom, 0px));
 }
 
-.household-header .context {
+.household-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  min-height: 4.25rem;
+  gap: 0.625rem;
+  margin-bottom: 1.25rem;
+}
+
+.household-brand {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 0.625rem;
+}
+
+.wordmark {
+  display: block;
+  flex: none;
+  width: clamp(5rem, 21vw, 7.25rem);
+  height: auto;
+}
+
+.household-name {
+  min-width: 0;
   margin: 0;
-  color: var(--color-ink);
-  font-size: 1.125rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  font-size: clamp(0.875rem, 3.7vw, 1.125rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .household-header button {
+  white-space: nowrap;
+  padding-inline: 0.75rem;
   font-size: 0.875rem;
+}
+
+.household-header > .error {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 
 .family-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.25rem;
-  margin-bottom: var(--space-layout);
-  padding: 0.25rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-panel);
-  background: var(--color-surface);
 }
 
 .family-nav a {
   display: grid;
-  place-items: center;
-  min-height: 2.75rem;
-  padding: 0.375rem 0.25rem;
+  align-content: center;
+  justify-items: center;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.75rem;
   border-radius: var(--radius-control);
   font-size: 0.875rem;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1.2;
   text-align: center;
   text-decoration: none;
 }
 
-.family-nav a:hover {
+.family-nav a:hover,
+.family-nav a[aria-current] {
   background: var(--color-tint);
 }
 
-.family-nav a[aria-current="page"] {
-  background: var(--color-tint);
-  box-shadow: var(--shadow-tray);
-  color: var(--color-accent-hover);
+.family-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin-top: 1.5rem;
 }
 
+.family-tools a {
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 650;
+}
+
+.ui-icon {
+  flex: none;
+  color: var(--color-icon);
+}
+
+@media (max-width: 47.999rem) {
+  html:has(.household-shell) {
+    scroll-padding-block-end: calc(5.375rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .household-shell {
+    padding-bottom: var(--mobile-nav-space);
+  }
+
+  .family-nav {
+    position: fixed;
+    z-index: 2;
+    inset-inline: max(0.5rem, env(safe-area-inset-left, 0px))
+      max(0.5rem, env(safe-area-inset-right, 0px));
+    bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
+    max-width: 30rem;
+    margin-inline: auto;
+    padding: 0.375rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background: var(--color-neutral-soft);
+  }
+
+  .household-shell:has(:is(input, textarea, select):focus) .family-nav {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 48rem) {
+  .household-header {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: clamp(1rem, 4vw, 3rem);
+  }
+
+  .family-nav .ui-icon {
+    display: none;
+  }
+
+  .family-nav a {
+    min-width: 5rem;
+    font-size: 1rem;
+  }
+
+  .household-header button {
+    grid-column: 3;
+    grid-row: 1;
+    justify-self: end;
+  }
+}
 .page-heading {
   display: grid;
   gap: 0.5rem;
@@ -346,17 +417,52 @@ a:not(.button):hover {
 }
 
 .week-navigation {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
   font-size: 0.875rem;
 }
+.week-range {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  margin: 0;
+  padding-inline: 0.75rem;
+  border-radius: var(--radius-control);
+  color: var(--color-accent);
+  background: var(--color-tint);
+  font-weight: 700;
+}
+.week-navigation summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  list-style: none;
+}
+.week-navigation summary::-webkit-details-marker {
+  display: none;
+}
 .week-navigation .links {
-  margin-block: 0.25rem 0;
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 0;
+  top: calc(100% + 0.375rem);
+  display: grid;
+  min-width: min(100%, 12rem);
+  gap: 0;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
 }
 .week-navigation a {
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
 }
-
 .workspace-grid,
 .workspace-stack {
   display: grid;
@@ -372,24 +478,7 @@ a:not(.button):hover {
   min-width: 0;
 }
 .panel-tint {
-  background: color-mix(in oklab, var(--color-tint) 76%, var(--color-paper));
-  box-shadow: var(--shadow-tray), var(--shadow-surface);
-}
-
-.weekly-overview {
-  display: grid;
-  gap: var(--space-layout);
-}
-
-.weekly-overview > .card {
-  margin: 0;
-}
-
-.weekly-overview .panel-tint a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  font-weight: 650;
+  background: var(--color-neutral-soft);
 }
 
 summary {
@@ -415,22 +504,13 @@ dialog::backdrop {
 }
 
 @media (max-width: 32rem) {
-  .family-nav {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
   h1 {
     font-size: 2rem;
   }
-}
 
-@media (min-width: 44rem) {
-  .family-nav {
-    display: flex;
-    width: fit-content;
-  }
-
-  .family-nav a {
-    padding-inline: 1rem;
+  .form-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
   }
 }
 
@@ -439,7 +519,8 @@ dialog::backdrop {
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   }
   .page-heading:has(.week-navigation) {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: start;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1rem;
+    align-items: center;
   }
 }

@@ -96,11 +96,13 @@ test("verified account creates one household, recovers access, and is isolated f
   expect(outside.error).toBeNull();
   expect(outside.data).toEqual([]);
   await second.close();
+  await page.bringToFront();
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await page.goto(householdPath);
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
   await page.getByRole("link", { name: "Forgot password?" }).click();
   await page.getByLabel("Email", { exact: true }).fill(ownerEmail);
   await page.getByRole("button", { name: "Get a password reset link" }).click();
