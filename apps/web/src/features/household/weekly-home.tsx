@@ -5,6 +5,7 @@ import {
   CheckSquareIcon,
   GearIcon,
   ReceiptIcon,
+  SparkleIcon,
 } from "@phosphor-icons/react";
 import { Link } from "@tanstack/react-router";
 import { featureStylePrecedence } from "../../feature-styles";
@@ -202,6 +203,16 @@ export function WeeklyHome({
               <p>No open follow-ups. Add one when you save a meeting recap.</p>
             )}
           </section>
+          <Link
+            to="/family/$householdId/copilot"
+            params={params}
+            search={search}
+            className="home-link"
+          >
+            <SparkleIcon aria-hidden="true" size={21} className="ui-icon" />
+            Meeting copilot
+            <CaretRightIcon aria-hidden="true" className="ui-icon" />
+          </Link>
           <Link
             to="/family/$householdId/settings"
             params={params}
