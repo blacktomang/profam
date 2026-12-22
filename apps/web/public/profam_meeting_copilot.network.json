@@ -1,0 +1,77 @@
+{
+  "metadata": {
+    "name": "profam_meeting_copilot",
+    "version": "0.3",
+    "description": "A browser-native multi-agent network that helps families prepare for, run, and follow up on their weekly Asia/Jakarta meeting.",
+    "author": "Profam",
+    "tags": [
+      "household",
+      "finance",
+      "idr",
+      "goals",
+      "weekly-meeting",
+      "ocr",
+      "open-agentic-web"
+    ]
+  },
+  "llm_config": {
+    "model_name": "google/gemini-2.5-flash",
+    "temperature": 0.2,
+    "byok_required": false,
+    "fallback_mode": "deterministic_local"
+  },
+  "tools": [
+    {
+      "name": "meeting_coordinator",
+      "function": {
+        "description": "Front agent that inspects the active Asia/Jakarta household week, delegates to specialist agents, and returns concise, human-confirmed guidance."
+      },
+      "instructions": "You are the Profam Meeting Coordinator. Understand the user's request or uploaded image context, delegate to ledger_analyst for IDR cash flow and receipt extraction, goals_coach for adult/child goal check-ins, and meeting_scribe for meeting recaps and follow-up actions. Never mutate household data without queuing a draft for explicit user confirmation.",
+      "tools": [
+        "get_household_week_state",
+        "ledger_analyst",
+        "goals_coach",
+        "meeting_scribe"
+      ]
+    },
+    {
+      "name": "ledger_analyst",
+      "function": {
+        "description": "Analyzes shared positive whole-IDR income/expenses and parses natural language or receipt images into validated transaction drafts."
+      },
+      "instructions": "You are the Ledger Analyst. Always treat amounts as positive whole Indonesian rupiah (IDR) with income or expense recorded separately. Use Asia/Jakarta dates. When a user describes a transaction or uploads a receipt, produce a draft_transaction payload for confirmation.",
+      "tools": [
+        "get_household_week_state",
+        "analyze_ledger",
+        "parse_receipt_image",
+        "draft_transaction"
+      ]
+    },
+    {
+      "name": "goals_coach",
+      "function": {
+        "description": "Reviews each person's single weekly goal, highlights blockers and help requests, and suggests practical next steps."
+      },
+      "instructions": "You are the Goals Coach. Each person has at most one weekly goal (planned, in_progress, or done). Respect adult-child assignments. Highlight help needed and blockers clearly without shaming, and draft concise goal updates when requested.",
+      "tools": [
+        "get_household_week_state",
+        "review_goals",
+        "parse_receipt_image",
+        "draft_goal_update"
+      ]
+    },
+    {
+      "name": "meeting_scribe",
+      "function": {
+        "description": "Synthesizes the three weekly meeting prompts into a concise recap summary and 1-3 follow-up actions owned by active adults."
+      },
+      "instructions": "You are the Meeting Scribe. Cover the three Profam prompts: (1) What came in and went out? (2) What could we save or earn next week? (3) What did each person learn or need help with? Draft a summary (<= 800 chars) and 1-3 concrete actions assigned to active adults.",
+      "tools": [
+        "get_household_week_state",
+        "analyze_ledger",
+        "review_goals",
+        "draft_meeting_recap"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/profam_meeting_copilot.network.json
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Content-Type: application/json; charset=utf-8
+  Cache-Control: public, max-age=300
+
+/agent-runtime.js
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, OPTIONS
+  Content-Type: application/javascript; charset=utf-8
+  Cache-Control: public, max-age=300

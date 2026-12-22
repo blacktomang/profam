@@ -1,0 +1,172 @@
+{
+  "version": "0.3",
+  "name": "Profam Weekly Meeting Copilot",
+  "description": "Open Agentic Web multi-agent network for household weekly meetings in Asia/Jakarta: review positive whole-IDR shared cash flow, read receipt or handwritten note images, coach weekly goals, and draft meeting recaps with follow-up actions.",
+  "homepage": "/copilot",
+  "networks": [
+    {
+      "name": "profam_meeting_copilot",
+      "front_agent": "meeting_coordinator",
+      "hocon": "profam_meeting_copilot.network.json",
+      "description": "Coordinate the household's weekly meeting across ledger analysis, receipt/note OCR, weekly goals coaching, and meeting recap drafting."
+    }
+  ],
+  "runtime": "/agent-runtime.js",
+  "llm_router": {
+    "publisher_funded": false,
+    "supported_providers": ["openrouter", "openai", "anthropic", "gemini"],
+    "fallback_mode": "deterministic_local"
+  },
+  "peer_policy": {
+    "mode": "closed"
+  },
+  "allowed_peers": [],
+  "capabilities": {
+    "timezone": "Asia/Jakarta",
+    "week_boundary": "monday_sunday",
+    "currency": "IDR",
+    "modalities": ["text", "image_ocr"],
+    "confirmation_required_for": [
+      "draft_transaction",
+      "draft_goal_update",
+      "draft_meeting_recap"
+    ]
+  },
+  "site_actions": [
+    {
+      "name": "get_household_week_state",
+      "effect": "read",
+      "description": "Read the active Asia/Jakarta Monday-Sunday week summary, ledger totals in IDR, goals, recap, and open follow-up actions.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analyze_ledger",
+      "effect": "read",
+      "description": "Compute category spending breakdown, largest expense, cash flow ratio, and practical next-week saving suggestions in whole Indonesian rupiah.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "focus": {
+            "type": "string",
+            "description": "Optional category or question focus."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "review_goals",
+      "effect": "read",
+      "description": "Inspect weekly goals for adults and assigned children, highlighting statuses, obstacles, and help requests.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "person_name": {
+            "type": "string",
+            "description": "Optional person name to filter."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "parse_receipt_image",
+      "effect": "read",
+      "description": "Read a receipt or handwritten meeting note image (or pasted OCR text) to extract candidate IDR ledger entries or goal/action items.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Optional raw or OCR-extracted text from the image."
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["auto", "receipt", "note"]
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "draft_transaction",
+      "effect": "write",
+      "requires_confirmation": true,
+      "description": "Prepare a validated positive whole-rupiah income or expense draft for human confirmation before saving to the shared ledger.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["income", "expense"] },
+          "amount": { "type": "string", "pattern": "^[1-9][0-9]{0,15}$" },
+          "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "category": { "type": "string", "maxLength": 60 },
+          "date": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          }
+        },
+        "required": ["kind", "amount", "label", "date"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "draft_goal_update",
+      "effect": "write",
+      "requires_confirmation": true,
+      "description": "Prepare a weekly goal update draft for an authorized adult or assigned child profile, requiring human confirmation before saving.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "person_name": { "type": "string", "minLength": 1 },
+          "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+          "status": {
+            "type": "string",
+            "enum": ["planned", "in_progress", "done"]
+          },
+          "next_step": { "type": "string", "maxLength": 250 },
+          "outcome": { "type": "string", "maxLength": 250 },
+          "lesson": { "type": "string", "maxLength": 250 },
+          "obstacle": { "type": "string", "maxLength": 250 },
+          "help_needed": { "type": "string", "maxLength": 250 }
+        },
+        "required": ["person_name", "title", "status"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "draft_meeting_recap",
+      "effect": "write",
+      "requires_confirmation": true,
+      "description": "Prepare a weekly meeting recap addressing the three Profam prompts plus up to three follow-up actions assigned to active adults. Requires human confirmation before saving.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "summary": { "type": "string", "minLength": 1, "maxLength": 800 },
+          "actions": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "properties": {
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 180
+                },
+                "adult_name": { "type": "string", "minLength": 1 }
+              },
+              "required": ["description", "adult_name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": ["summary", "actions"],
+        "additionalProperties": false
+      }
+    }
+  ]
+}
