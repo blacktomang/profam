@@ -14,7 +14,13 @@
   "runtime": "/agent-runtime.js",
   "llm_router": {
     "publisher_funded": false,
-    "supported_providers": ["openrouter", "openai", "anthropic", "gemini"],
+    "supported_providers": [
+      "openrouter",
+      "openai",
+      "anthropic",
+      "gemini",
+      "custom"
+    ],
     "fallback_mode": "deterministic_local"
   },
   "peer_policy": {

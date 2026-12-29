@@ -23,6 +23,7 @@ import { runCopilotTurn } from "./agent-engine";
 import {
   agentLabels,
   defaultModels,
+  providerBaseUrls,
   providerLabels,
   type AgentDraft,
   type AgentManifest,
@@ -39,7 +40,11 @@ import {
   sampleNoteText,
   sampleReceiptText,
 } from "./demo-household";
-import { loadSavedLlmConfig, saveLlmConfig } from "./llm-client";
+import {
+  fetchProviderModels,
+  loadSavedLlmConfig,
+  saveLlmConfig,
+} from "./llm-client";
 import { createSiteActions } from "./site-actions";
 
 type Props = {
@@ -71,6 +76,8 @@ export function AgentCopilot({ initialSnapshot }: Props) {
   const [snapshot, setSnapshot] = useState<HouseholdSnapshot>(initialSnapshot);
   const snapshotRef = useRef(snapshot);
   snapshotRef.current = snapshot;
+  const byokDetailsRef = useRef<HTMLDetailsElement>(null);
+  const apiKeyInputRef = useRef<HTMLInputElement>(null);
 
   const [manifest, setManifest] = useState<AgentManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
@@ -79,8 +86,12 @@ export function AgentCopilot({ initialSnapshot }: Props) {
     provider: "openrouter",
     model: defaultModels.openrouter,
     apiKey: "",
+    baseUrl: "",
   });
   const [byokReady, setByokReady] = useState(false);
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [modelsNotice, setModelsNotice] = useState<string | null>(null);
+  const [loadingModels, setLoadingModels] = useState(false);
 
   const [messages, setMessages] = useState<CopilotMessage[]>(() => [
     {
@@ -342,23 +353,88 @@ export function AgentCopilot({ initialSnapshot }: Props) {
     );
   }
 
+  async function loadModelsFor(config: LlmConfig) {
+    if (!config.apiKey.trim()) return;
+    setLoadingModels(true);
+    setModelsNotice(null);
+    try {
+      const models = await fetchProviderModels(config);
+      setAvailableModels(models);
+      if (models.length === 0) {
+        setModelsNotice(
+          "Provider returned no models. Enter a model name manually.",
+        );
+      } else {
+        setModelsNotice(`Loaded ${models.length} models from the provider.`);
+        if (!config.model.trim() && models[0]) {
+          setLlmConfig((prev) =>
+            prev.provider === config.provider
+              ? { ...prev, model: models[0] }
+              : prev,
+          );
+        }
+      }
+    } catch (error) {
+      setAvailableModels([]);
+      setModelsNotice(
+        error instanceof Error ? error.message : "Couldn't load models.",
+      );
+    } finally {
+      setLoadingModels(false);
+    }
+  }
+
   function handleSaveByok(event: FormEvent) {
     event.preventDefault();
-    if (!llmConfig.apiKey.trim()) {
+    const apiKey = llmConfig.apiKey.trim();
+    const model = llmConfig.model.trim();
+    const baseUrl = llmConfig.baseUrl?.trim() ?? "";
+    if (!apiKey) {
       saveLlmConfig(null);
       setByokReady(false);
+      setAvailableModels([]);
+      setModelsNotice(null);
       setStatusNotice({
         kind: "success",
         text: "Cleared API key. Copilot is running in deterministic local mode.",
       });
       return;
     }
-    saveLlmConfig(llmConfig);
+    if (llmConfig.provider === "custom" && !baseUrl) {
+      setStatusNotice({
+        kind: "error",
+        text: "Enter a base URL for the custom OpenAI-compatible provider.",
+      });
+      return;
+    }
+    if (baseUrl && !/^https?:\/\/\S+$/i.test(baseUrl)) {
+      setStatusNotice({
+        kind: "error",
+        text: "Base URL must start with http:// or https://.",
+      });
+      return;
+    }
+    if (!model) {
+      setStatusNotice({
+        kind: "error",
+        text: "Enter a model name or load models from your provider first.",
+      });
+      return;
+    }
+    const normalized: LlmConfig = {
+      provider: llmConfig.provider,
+      model,
+      apiKey,
+      baseUrl: baseUrl || undefined,
+    };
+    saveLlmConfig(normalized);
+    setLlmConfig(normalized);
     setByokReady(true);
     setStatusNotice({
       kind: "success",
-      text: `Connected ${providerLabels[llmConfig.provider]} (${llmConfig.model}) in your browser only.`,
+      text: `Connected ${providerLabels[normalized.provider]} (${normalized.model}) in your browser only.`,
     });
+    void loadModelsFor(normalized);
   }
 
   function handleClearByok() {
@@ -366,9 +442,12 @@ export function AgentCopilot({ initialSnapshot }: Props) {
       provider: llmConfig.provider,
       model: defaultModels[llmConfig.provider],
       apiKey: "",
+      baseUrl: "",
     };
     setLlmConfig(reset);
     setByokReady(false);
+    setAvailableModels([]);
+    setModelsNotice(null);
     saveLlmConfig(null);
     setStatusNotice({
       kind: "success",
@@ -580,11 +659,25 @@ export function AgentCopilot({ initialSnapshot }: Props) {
                 <CodeIcon size={16} aria-hidden="true" />
                 Open Agentic Web v{manifest?.version ?? "0.3"}
               </span>
-              <span className="copilot-pill">
+              <button
+                type="button"
+                className="copilot-pill copilot-pill-button"
+                onClick={() => {
+                  if (byokDetailsRef.current) {
+                    byokDetailsRef.current.open = true;
+                    byokDetailsRef.current.scrollIntoView({
+                      behavior: "smooth",
+                      block: "nearest",
+                    });
+                  }
+                  setTimeout(() => apiKeyInputRef.current?.focus(), 120);
+                }}
+              >
+                <GearIcon size={16} aria-hidden="true" />
                 {byokReady
-                  ? `BYOK: ${providerLabels[llmConfig.provider]}`
-                  : "Local deterministic mode"}
-              </span>
+                  ? `BYOK: ${providerLabels[llmConfig.provider]} · Edit key`
+                  : "Local mode · Set API key"}
+              </button>
             </div>
           </div>
 
@@ -931,6 +1024,141 @@ export function AgentCopilot({ initialSnapshot }: Props) {
             className="copilot-sidebar"
             aria-label="Agent configuration and spec"
           >
+            <section className="copilot-panel">
+              <details ref={byokDetailsRef} open>
+                <summary
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: "0.4rem",
+                  }}
+                >
+                  <GearIcon size={18} className="ui-icon" aria-hidden="true" />
+                  BYOK LLM & Vision Settings
+                </summary>
+                <form onSubmit={handleSaveByok}>
+                  <p className="copilot-muted">
+                    Keys stay strictly in this browser&apos;s localStorage and
+                    call your chosen provider directly. Leave empty to use
+                    deterministic local mode.
+                  </p>
+                  <label>
+                    Provider
+                    <select
+                      value={llmConfig.provider}
+                      onChange={(e) => {
+                        const provider = e.target.value as LlmProvider;
+                        setLlmConfig((prev) => ({
+                          ...prev,
+                          provider,
+                          model: defaultModels[provider],
+                          baseUrl: "",
+                        }));
+                        setAvailableModels([]);
+                        setModelsNotice(null);
+                      }}
+                    >
+                      <option value="openrouter">OpenRouter</option>
+                      <option value="gemini">Google Gemini</option>
+                      <option value="openai">OpenAI</option>
+                      <option value="anthropic">Anthropic</option>
+                      <option value="custom">Custom (OpenAI-compatible)</option>
+                    </select>
+                  </label>
+                  <label>
+                    API key (local browser only)
+                    <input
+                      ref={apiKeyInputRef}
+                      type="password"
+                      value={llmConfig.apiKey}
+                      onChange={(e) =>
+                        setLlmConfig((prev) => ({
+                          ...prev,
+                          apiKey: e.target.value,
+                        }))
+                      }
+                      placeholder="sk-..."
+                      autoComplete="off"
+                    />
+                  </label>
+                  <label>
+                    Model
+                    <input
+                      type="text"
+                      list="copilot-model-options"
+                      value={llmConfig.model}
+                      onChange={(e) =>
+                        setLlmConfig((prev) => ({
+                          ...prev,
+                          model: e.target.value,
+                        }))
+                      }
+                      placeholder={
+                        defaultModels[llmConfig.provider] ||
+                        "e.g. gpt-4o-mini or alibaba/qwen3.8-flash"
+                      }
+                    />
+                    <datalist id="copilot-model-options">
+                      {availableModels.map((modelName) => (
+                        <option key={modelName} value={modelName} />
+                      ))}
+                    </datalist>
+                  </label>
+                  <div className="copilot-draft-actions">
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={loadingModels || !llmConfig.apiKey.trim()}
+                      onClick={() => void loadModelsFor(llmConfig)}
+                    >
+                      {loadingModels ? "Loading models…" : "Load models"}
+                    </button>
+                  </div>
+                  <label>
+                    Base URL (optional)
+                    <input
+                      type="url"
+                      value={llmConfig.baseUrl ?? ""}
+                      onChange={(e) =>
+                        setLlmConfig((prev) => ({
+                          ...prev,
+                          baseUrl: e.target.value,
+                        }))
+                      }
+                      placeholder={
+                        providerBaseUrls[llmConfig.provider] ||
+                        "https://api.example.com/v1"
+                      }
+                      autoComplete="off"
+                      spellCheck={false}
+                    />
+                    <span className="copilot-muted">
+                      {llmConfig.provider === "custom"
+                        ? "Required for custom providers. OpenAI-compatible base URL, ending in /v1."
+                        : `Leave empty to use ${providerLabels[llmConfig.provider]}'s official endpoint. Set a URL only for a proxy or compatible gateway.`}
+                    </span>
+                  </label>
+                  {modelsNotice && (
+                    <p className="copilot-muted" role="status">
+                      {modelsNotice}
+                    </p>
+                  )}
+                  <div className="copilot-draft-actions">
+                    <button type="submit">Save in browser</button>
+                    {byokReady && (
+                      <button
+                        type="button"
+                        className="secondary"
+                        onClick={handleClearByok}
+                      >
+                        Clear key
+                      </button>
+                    )}
+                  </div>
+                </form>
+              </details>
+            </section>
+
             <section className="copilot-panel copilot-panel--tint">
               <div className="copilot-empty-image">
                 <img
@@ -1024,86 +1252,6 @@ export function AgentCopilot({ initialSnapshot }: Props) {
             </section>
 
             <section className="copilot-panel">
-              <details open={false}>
-                <summary
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: "0.4rem",
-                  }}
-                >
-                  <GearIcon size={18} className="ui-icon" aria-hidden="true" />
-                  BYOK LLM & Vision Settings
-                </summary>
-                <form onSubmit={handleSaveByok}>
-                  <p className="copilot-muted">
-                    Keys stay strictly in this browser&apos;s localStorage and
-                    call your chosen provider directly. Leave empty to use
-                    deterministic local mode.
-                  </p>
-                  <label>
-                    Provider
-                    <select
-                      value={llmConfig.provider}
-                      onChange={(e) => {
-                        const provider = e.target.value as LlmProvider;
-                        setLlmConfig((prev) => ({
-                          ...prev,
-                          provider,
-                          model: defaultModels[provider],
-                        }));
-                      }}
-                    >
-                      <option value="openrouter">OpenRouter</option>
-                      <option value="gemini">Google Gemini</option>
-                      <option value="openai">OpenAI</option>
-                      <option value="anthropic">Anthropic</option>
-                    </select>
-                  </label>
-                  <label>
-                    Model
-                    <input
-                      type="text"
-                      value={llmConfig.model}
-                      onChange={(e) =>
-                        setLlmConfig((prev) => ({
-                          ...prev,
-                          model: e.target.value,
-                        }))
-                      }
-                      placeholder={defaultModels[llmConfig.provider]}
-                    />
-                  </label>
-                  <label>
-                    API key (local browser only)
-                    <input
-                      type="password"
-                      value={llmConfig.apiKey}
-                      onChange={(e) =>
-                        setLlmConfig((prev) => ({
-                          ...prev,
-                          apiKey: e.target.value,
-                        }))
-                      }
-                      placeholder="sk-..."
-                      autoComplete="off"
-                    />
-                  </label>
-                  <div className="copilot-draft-actions">
-                    <button type="submit">Save in browser</button>
-                    {byokReady && (
-                      <button
-                        type="button"
-                        className="secondary"
-                        onClick={handleClearByok}
-                      >
-                        Clear key
-                      </button>
-                    )}
-                  </div>
-                </form>
-              </details>
-
               {snapshot.mode === "demo" ? (
                 <div className="links" style={{ marginBlock: 0 }}>
                   <Link className="button secondary" to="/account">

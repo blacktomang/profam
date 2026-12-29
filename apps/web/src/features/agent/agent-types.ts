@@ -21,6 +21,7 @@ export const llmProvider = z.enum([
   "openai",
   "anthropic",
   "gemini",
+  "custom",
 ]);
 export type LlmProvider = z.infer<typeof llmProvider>;
 
@@ -28,6 +29,14 @@ export const llmConfigSchema = z.object({
   provider: llmProvider,
   model: z.string().trim().min(1).max(120),
   apiKey: z.string().trim().max(300),
+  baseUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .refine((value) => value === "" || /^https?:\/\/\S+$/i.test(value), {
+      message: "Enter an http(s) URL or leave it empty.",
+    })
+    .optional(),
 });
 export type LlmConfig = z.infer<typeof llmConfigSchema>;
 
@@ -36,6 +45,7 @@ export const defaultModels: Record<LlmProvider, string> = {
   openai: "gpt-4o-mini",
   anthropic: "claude-3-5-sonnet-latest",
   gemini: "gemini-2.5-flash",
+  custom: "",
 };
 
 export const providerLabels: Record<LlmProvider, string> = {
@@ -43,6 +53,15 @@ export const providerLabels: Record<LlmProvider, string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",
   gemini: "Google Gemini",
+  custom: "Custom (OpenAI-compatible)",
+};
+
+export const providerBaseUrls: Record<LlmProvider, string> = {
+  openrouter: "https://openrouter.ai/api/v1",
+  openai: "https://api.openai.com/v1",
+  anthropic: "https://api.anthropic.com",
+  gemini: "https://generativelanguage.googleapis.com",
+  custom: "",
 };
 
 export type CopilotLedgerEntry = {

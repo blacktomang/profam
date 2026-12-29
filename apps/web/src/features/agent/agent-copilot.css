@@ -42,6 +42,18 @@
   color: var(--color-ink);
 }
 
+.copilot-pill-button {
+  min-height: 2.25rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.copilot-pill-button:not(:disabled):hover {
+  background: var(--color-highlight);
+}
+
 .copilot-stats {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
