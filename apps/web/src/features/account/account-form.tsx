@@ -1,10 +1,16 @@
 import { Link, useHydrated } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { FieldError, FormFeedback } from "../../components/form-feedback";
+import { featureStylePrecedence } from "../../feature-styles";
 import type { z } from "zod";
-import type { emailProof } from "./account-input";
+import accountFormCss from "./account-form.css?url&no-inline";
 import { submitAccount } from "./account-functions";
-import type { AccountFeedback, AccountMode } from "./account-input";
+import {
+  passwordRequirements,
+  type AccountFeedback,
+  type AccountMode,
+  type emailProof,
+} from "./account-input";
 
 const titles: Record<AccountMode, string> = {
   signin: "Sign in",
@@ -27,8 +33,17 @@ export function AccountForm({
 }) {
   const [feedback, setFeedback] = useState<AccountFeedback>();
   const [pending, setPending] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
   const hydrated = useHydrated();
   const { email, password } = feedback?.fields ?? {};
+  const createsPassword = mode === "signup" || mode === "reset";
+  const passwordDescription =
+    [
+      createsPassword && "account-password-checklist",
+      password && "account-password-error",
+    ]
+      .filter(Boolean)
+      .join(" ") || undefined;
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -64,16 +79,21 @@ export function AccountForm({
 
   return (
     <section className="entry-layout">
+      <link
+        rel="stylesheet"
+        href={accountFormCss}
+        precedence={featureStylePrecedence}
+      />
       <div className="entry-heading">
         <h1>{titles[mode]}</h1>
       </div>
       <div className="entry-content">
-        {expired && (
-          <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
-        )}
-        <form method="post" onSubmit={submit}>
+        <form className="account-form" method="post" onSubmit={submit}>
+          {expired && !feedback && (
+            <FormFeedback message="This email link could not be used. Sign in or request a fresh link." />
+          )}
           {mode !== "reset" && mode !== "verify" && (
-            <div>
+            <div className="account-field">
               <label htmlFor="account-email">Email</label>
               <input
                 id="account-email"
@@ -88,7 +108,7 @@ export function AccountForm({
             </div>
           )}
           {mode !== "forgot" && mode !== "verify" && (
-            <div>
+            <div className="account-field">
               <label htmlFor="account-password">Password</label>
               <input
                 id="account-password"
@@ -99,11 +119,24 @@ export function AccountForm({
                 }
                 required
                 aria-invalid={Boolean(password)}
-                aria-describedby={
-                  password ? "account-password-error" : undefined
+                aria-describedby={passwordDescription}
+                onChange={
+                  createsPassword
+                    ? (event) => {
+                        setNewPassword(event.currentTarget.value);
+                        if (password) {
+                          setFeedback(
+                            email && feedback
+                              ? { ...feedback, fields: { email } }
+                              : undefined,
+                          );
+                        }
+                      }
+                    : undefined
                 }
               />
               <FieldError id="account-password-error" errors={password} />
+              {createsPassword && <PasswordStrength value={newPassword} />}
             </div>
           )}
           {feedback && <FormFeedback {...feedback} />}
@@ -129,5 +162,43 @@ export function AccountForm({
         </div>
       </div>
     </section>
+  );
+}
+
+function PasswordStrength({ value }: { value: string }) {
+  const met = passwordRequirements.map(({ test }) => test(value));
+  const metCount = met.filter(Boolean).length;
+  let level = value ? 1 : 0;
+  if (met[0] && metCount >= 3) level = 2;
+  if (metCount === met.length) level = 3;
+  const labels = ["", "Weak", "Fair", "Strong"];
+
+  return (
+    <div className="account-password-strength" data-level={level}>
+      <p role="status" aria-atomic="true">
+        {level ? `Password strength: ${labels[level]}` : "Password strength"}
+      </p>
+      <div className="account-password-bars" aria-hidden="true">
+        {[1, 2, 3].map((bar) => (
+          <span key={bar} data-filled={bar <= level} />
+        ))}
+      </div>
+      <ul id="account-password-checklist" aria-label="Password requirements">
+        {passwordRequirements.map(({ label }, index) => (
+          <li key={label} data-met={met[index]}>
+            <span
+              className="account-password-requirement-icon"
+              aria-hidden="true"
+            >
+              {met[index] ? "✓" : "○"}
+            </span>
+            <span className="account-password-requirement-state">
+              {met[index] ? "Met: " : "Required: "}
+            </span>
+            {label}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

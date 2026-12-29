@@ -1,4 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { loadFeatureStyles } from "../feature-styles";
+import accountFormCss from "../features/account/account-form.css?url&no-inline";
 import { AccountForm } from "../features/account/account-form";
 import {
   accountMode,
@@ -9,6 +11,8 @@ import {
 import { invitationToken } from "../features/settings/invitation-input";
 
 export const Route = createFileRoute("/account")({
+  beforeLoad: ({ preload, search }) =>
+    search.completed ? undefined : loadFeatureStyles([accountFormCss], preload),
   validateSearch: (
     search: Record<string, unknown>,
   ): {
