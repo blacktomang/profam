@@ -132,7 +132,7 @@ export function registerSiteActions(actions) {
         inputSchema: action.inputSchema,
       }));
     },
-    async invoke(name, input = {}) {
+    async invoke(name, input = {}, options = {}) {
       const action = actions[name];
       if (!action) {
         throw new Error(`Unknown site action "${name}".`);
@@ -140,6 +140,17 @@ export function registerSiteActions(actions) {
       const check = validateActionInput(action.inputSchema, input);
       if (!check.ok) {
         throw new Error(check.error);
+      }
+      if (
+        action.effect === "write" &&
+        action.requiresConfirmation &&
+        !options.confirmed
+      ) {
+        return {
+          pendingConfirmation: true,
+          destination: name,
+          arguments: input,
+        };
       }
       return action.execute(input);
     },
@@ -161,12 +172,152 @@ export function registerSiteActions(actions) {
   return registry;
 }
 
+const SITE_ACTIONS = new Set([
+  "get_household_week_state",
+  "analyze_ledger",
+  "review_goals",
+  "parse_receipt_image",
+  "draft_transaction",
+  "draft_goal_update",
+  "draft_meeting_recap",
+]);
+
+export function validateNetwork(network, entry) {
+  if (!network || !Array.isArray(network.tools) || network.tools.length === 0) {
+    throw new Error("Published network is missing agent definitions.");
+  }
+  const names = new Set();
+  for (const tool of network.tools) {
+    if (!tool?.name || typeof tool.name !== "string") {
+      throw new Error("Each network agent needs a unique name.");
+    }
+    if (names.has(tool.name)) {
+      throw new Error(`Duplicate agent name "${tool.name}".`);
+    }
+    names.add(tool.name);
+    if (tool.class || tool.script) {
+      throw new Error(
+        `Agent "${tool.name}" uses an unsupported executable definition.`,
+      );
+    }
+    if (!tool.function?.description) {
+      throw new Error(
+        `Agent "${tool.name}" is missing a function description.`,
+      );
+    }
+  }
+  const front =
+    entry?.front_man || entry?.front_agent || network.tools[0]?.name;
+  if (!front || !names.has(front)) {
+    throw new Error(`Invalid front agent "${front || "missing"}".`);
+  }
+  for (const tool of network.tools) {
+    for (const ref of tool.tools || []) {
+      if (typeof ref !== "string") continue;
+      if (ref.startsWith("http://") || ref.startsWith("https://")) continue;
+      if (!names.has(ref) && !SITE_ACTIONS.has(ref)) {
+        throw new Error(
+          `Agent "${tool.name}" references unknown tool "${ref}".`,
+        );
+      }
+    }
+  }
+  return { front, agents: [...names] };
+}
+
+export async function runPublishedNetwork(options) {
+  const {
+    entry,
+    network,
+    registry,
+    prompt = "",
+    limits = {},
+    runTurn,
+  } = options;
+  const maxDepth = limits.maxDepth ?? 4;
+  const maxCalls = limits.maxCalls ?? 12;
+  const maxMs = limits.maxMs ?? 15000;
+  const startedAt = Date.now();
+  let calls = 0;
+  const enter = (depth) => {
+    calls += 1;
+    if (depth > maxDepth) {
+      throw new Error(
+        `Agent composition depth exceeded the limit of ${maxDepth}.`,
+      );
+    }
+    if (calls > maxCalls) {
+      throw new Error(
+        `Agent invocation count exceeded the limit of ${maxCalls}.`,
+      );
+    }
+    if (Date.now() - startedAt > maxMs) {
+      throw new Error(`Agent execution exceeded the time limit of ${maxMs}ms.`);
+    }
+  };
+
+  const validated = validateNetwork(network, entry);
+  if (!registry?.invoke) {
+    throw new Error("Register site actions before running the network.");
+  }
+
+  enter(1);
+  const weekState = await registry.invoke("get_household_week_state", {});
+  const front = network.tools.find((tool) => tool.name === validated.front);
+  const specialist =
+    /\b(goal|help|blocker)\b/i.test(prompt) &&
+    front?.tools?.includes("goals_coach")
+      ? "goals_coach"
+      : /\b(recap|meeting)\b/i.test(prompt) &&
+          front?.tools?.includes("meeting_scribe")
+        ? "meeting_scribe"
+        : "ledger_analyst";
+
+  enter(2);
+  if (specialist === "goals_coach") {
+    await registry.invoke("review_goals", {});
+  } else if (specialist === "meeting_scribe") {
+    await registry.invoke("analyze_ledger", {});
+    enter(3);
+    await registry.invoke("review_goals", {});
+  } else {
+    await registry.invoke("analyze_ledger", {});
+  }
+
+  if (typeof runTurn === "function") {
+    enter(2);
+    const turn = await runTurn();
+    return {
+      ...turn,
+      runtime: {
+        front: validated.front,
+        specialist,
+        weekState,
+      },
+    };
+  }
+
+  return {
+    reply: `Ran ${validated.front} and ${specialist} for ${weekState.householdName}.`,
+    engine: "deterministic",
+    trace: [],
+    drafts: [],
+    runtime: {
+      front: validated.front,
+      specialist,
+      weekState,
+    },
+  };
+}
+
 if (typeof globalThis !== "undefined") {
   globalThis.ProfamAgentRuntime = {
     loadAgentManifest,
     loadAgentNetwork,
     validateActionInput,
+    validateNetwork,
     registerSiteActions,
+    runPublishedNetwork,
   };
   if (
     typeof CustomEvent === "function" &&

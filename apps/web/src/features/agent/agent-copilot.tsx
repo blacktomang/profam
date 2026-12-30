@@ -174,7 +174,24 @@ export function AgentCopilot({ initialSnapshot }: Props) {
 
     type AgentRuntimeApi = {
       loadAgentManifest: () => Promise<AgentManifest>;
-      registerSiteActions: (map: typeof actions) => unknown;
+      loadAgentNetwork: (manifest: AgentManifest) => Promise<{
+        entry: AgentManifest["networks"][number];
+        network: unknown;
+      }>;
+      validateNetwork: (
+        network: unknown,
+        entry: AgentManifest["networks"][number],
+      ) => unknown;
+      registerSiteActions: (map: typeof actions) => {
+        invoke: (
+          name: string,
+          input?: Record<string, unknown>,
+          options?: { confirmed?: boolean },
+        ) => Promise<unknown>;
+      };
+      runPublishedNetwork: (
+        options: Record<string, unknown>,
+      ) => Promise<unknown>;
     };
     type GlobalWithAgentRuntime = typeof globalThis & {
       ProfamAgentRuntime?: AgentRuntimeApi;
@@ -183,6 +200,8 @@ export function AgentCopilot({ initialSnapshot }: Props) {
     const connectRuntime = async (runtime: AgentRuntimeApi) => {
       try {
         const loaded = await runtime.loadAgentManifest();
+        const published = await runtime.loadAgentNetwork(loaded);
+        runtime.validateNetwork(published.network, published.entry);
         runtime.registerSiteActions(actions);
         if (active) {
           setManifest(loaded);
@@ -263,11 +282,51 @@ export function AgentCopilot({ initialSnapshot }: Props) {
     if (!imageOverride) setAttachment(null);
 
     try {
-      const result = await runCopilotTurn({
+      const runtime = (
+        globalThis as typeof globalThis & {
+          ProfamAgentRuntime?: {
+            loadAgentManifest: () => Promise<AgentManifest>;
+            loadAgentNetwork: (manifest: AgentManifest) => Promise<{
+              entry: AgentManifest["networks"][number];
+              network: unknown;
+            }>;
+            registerSiteActions: (
+              map: ReturnType<typeof createSiteActions>,
+            ) => {
+              invoke: (
+                name: string,
+                input?: Record<string, unknown>,
+              ) => Promise<unknown>;
+            };
+            runPublishedNetwork: (
+              options: Record<string, unknown>,
+            ) => Promise<Awaited<ReturnType<typeof runCopilotTurn>>>;
+          };
+        }
+      ).ProfamAgentRuntime;
+      if (!runtime) {
+        throw new Error("The browser agent runtime is not ready.");
+      }
+      const loaded = manifest ?? (await runtime.loadAgentManifest());
+      const published = await runtime.loadAgentNetwork(loaded);
+      const registry = runtime.registerSiteActions(
+        createSiteActions(
+          () => snapshotRef.current,
+          () => {},
+        ),
+      );
+      const result = await runtime.runPublishedNetwork({
+        entry: published.entry,
+        network: published.network,
+        registry,
         prompt: text,
-        snapshot: snapshotRef.current,
-        llmConfig: byokReady ? llmConfig : null,
-        image: img ?? undefined,
+        runTurn: () =>
+          runCopilotTurn({
+            prompt: text,
+            snapshot: snapshotRef.current,
+            llmConfig: byokReady ? llmConfig : null,
+            image: img ?? undefined,
+          }),
       });
 
       const assistantMessage: CopilotMessage = {
