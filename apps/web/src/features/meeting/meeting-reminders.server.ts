@@ -13,7 +13,7 @@ const candidate = z.object({
   household_id: z.uuid(),
   meeting_at: z.iso.datetime({ offset: true }),
   email: z.email(),
-  kind: z.enum(["calendar-request", "calendar-cancel"]),
+  kind: z.enum(["reminder", "calendar-request", "calendar-cancel"]),
   revision: z.number().int().nonnegative(),
 });
 
@@ -90,34 +90,43 @@ export async function dispatchMeetingReminders(request: Request) {
         const time = dayjs.utc(meeting_at).tz(jakartaTimeZone).format("h:mm A");
         try {
           const cancelled = kind === "calendar-cancel";
+          const reminder = kind === "reminder";
           const method = cancelled ? "CANCEL" : "REQUEST";
-          const subject = cancelled
-            ? "Profam weekly meeting cancelled"
-            : "Profam weekly meeting invitation";
-          const body = cancelled
-            ? "The recurring Profam meeting schedule was cleared."
-            : `Your weekly meeting is on ${formatJakartaTimestamp(meeting_at)} at ${time} Jakarta time.`;
+          const subject = reminder
+            ? "Profam weekly meeting starts soon"
+            : cancelled
+              ? "Profam weekly meeting cancelled"
+              : "Profam weekly meeting invitation";
+          const body = reminder
+            ? `Your weekly meeting starts within the hour, at ${time} Jakarta time on ${formatJakartaTimestamp(meeting_at)}.`
+            : cancelled
+              ? "The recurring Profam meeting schedule was cleared."
+              : `Your weekly meeting is on ${formatJakartaTimestamp(meeting_at)} at ${time} Jakarta time.`;
           const action = "Open Profam";
           const sent = await send({
             to: email,
             subject,
             text: `${body}\n\n${action}: ${link}`,
             html: profamEmail({ title: subject, body, action, link }),
-            icalEvent: {
-              method,
-              content: meetingCalendar(
-                dayjs.utc(meeting_at),
-                household_id,
-                link.href,
-                dayjs(),
-                {
-                  method,
-                  sender: sender.data,
-                  recipient: email,
-                  sequence: revision,
-                },
-              ),
-            },
+            ...(reminder
+              ? {}
+              : {
+                  icalEvent: {
+                    method,
+                    content: meetingCalendar(
+                      dayjs.utc(meeting_at),
+                      household_id,
+                      link.href,
+                      dayjs(),
+                      {
+                        method,
+                        sender: sender.data,
+                        recipient: email,
+                        sequence: revision,
+                      },
+                    ),
+                  },
+                }),
           });
           result = sent ? "sent" : "skipped";
         } catch (error) {
