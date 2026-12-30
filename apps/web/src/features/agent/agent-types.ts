@@ -219,7 +219,8 @@ export type AgentManifest = {
   description: string;
   networks: {
     name: string;
-    front_agent: string;
+    front_man: string;
+    front_agent?: string;
     hocon: string;
     description: string;
   }[];

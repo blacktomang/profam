@@ -20,6 +20,17 @@ export async function loadAgentManifest(url = MANIFEST_URL) {
   if (!manifest?.version || !Array.isArray(manifest.networks)) {
     throw new Error("Invalid Open Agentic Web manifest format.");
   }
+  for (const network of manifest.networks) {
+    if (
+      !network?.name ||
+      !network?.hocon ||
+      !(network.front_man || network.front_agent)
+    ) {
+      throw new Error(
+        "Each published network needs name, front_man, and hocon.",
+      );
+    }
+  }
   return manifest;
 }
 

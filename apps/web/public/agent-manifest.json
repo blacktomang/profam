@@ -6,6 +6,7 @@
   "networks": [
     {
       "name": "profam_meeting_copilot",
+      "front_man": "meeting_coordinator",
       "front_agent": "meeting_coordinator",
       "hocon": "profam_meeting_copilot.network.json",
       "description": "Coordinate the household's weekly meeting across ledger analysis, receipt/note OCR, weekly goals coaching, and meeting recap drafting."

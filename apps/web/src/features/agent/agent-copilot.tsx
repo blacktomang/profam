@@ -1191,6 +1191,9 @@ export function AgentCopilot({ initialSnapshot }: Props) {
                 <a href="/agent-runtime.js" target="_blank" rel="noreferrer">
                   agent-runtime.js
                 </a>
+                <a href="/links.json" target="_blank" rel="noreferrer">
+                  links.json
+                </a>
               </div>
 
               {manifestError && (
