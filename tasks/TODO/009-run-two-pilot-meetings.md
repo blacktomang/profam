@@ -12,3 +12,5 @@ After 008, run two household meetings as described in [Build and validate](../..
 - [ ] Ask which step felt like extra work and which missing feature the household would use next. Record only non-sensitive observations in the task log.
 
 ## Work log
+
+- Blocker: this task needs the household to run two real meetings after task 008. No household session was available in this environment.
