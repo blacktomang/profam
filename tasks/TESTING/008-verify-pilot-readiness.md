@@ -19,4 +19,5 @@ Confirm the hosting and database plans and backup capability before deploying th
 
 - Local production Playwright suite passed 9 flows, including second-household isolation and invitation acceptance.
 - Backup: `pg_dump` of the local Supabase database to `/tmp/profam-backup/profam.dump`, then `pg_restore` into `profam_restore`. Application table counts matched: 15 households and 6 recaps. Restore reported expected permission warnings for Supabase system grants.
-- Blocker: HTTPS hosting with a configured sender, and two physical phones, are still required before this task can close. Do not use real household records yet.
+- Rechecked on 30 Dec 2026: the production build answered over local HTTPS at `https://127.0.0.1:4443` against the persistent local Supabase database. `/`, `/account`, and `/copilot` returned 200, the public manifest loaded, and an unauthenticated household URL redirected to `/account`. Chrome and WebKit Playwright suites each passed 9 flows, including account recovery, invitation delivery through the local Mailpit sender, and second-household isolation.
+- Blocker: a public HTTPS host with a configured production sender, and two physical phones, are still required before this task can close. Do not use real household records yet.

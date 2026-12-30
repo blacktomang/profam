@@ -13,4 +13,4 @@ After 008, run two household meetings as described in [Build and validate](../..
 
 ## Work log
 
-- Blocker: this task needs the household to run two real meetings after task 008. No household session was available in this environment.
+- Blocker: this task needs the household to run two real meetings after task 008. No household session was available in this environment. Dummy-data browser checks cannot replace those meetings.
