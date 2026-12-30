@@ -2,6 +2,17 @@
 
 Profam is a private, mobile-friendly web app for a household's weekly meeting. The family can review shared income and expenses, discuss each person's weekly goal, and save a recap with follow-up actions.
 
+## Open Agentic Web demo
+
+The weekly meeting copilot is published as an Open Agentic Web site:
+
+- Demo UI: `/copilot`
+- Manifest: `/agent-manifest.json`
+- Runtime: `/agent-runtime.js`
+- Peer link map: `/links.json`
+
+The copilot can run in deterministic local mode with no key. Optional BYOK settings stay in the browser and are not sent to Profam’s server. Household copilot routes still require membership.
+
 ## Family pilot
 
 - The household owner invites adults by email and assigns child profiles to adults who can manage their goals.
