@@ -3,6 +3,7 @@ import {
   CoinsIcon,
   GearIcon,
   HouseIcon,
+  SparkleIcon,
   TargetIcon,
 } from "@phosphor-icons/react";
 import {
@@ -46,6 +47,10 @@ function FamilyLayout() {
   });
   const settings = useMatch({
     from: "/family/$householdId/settings",
+    shouldThrow: false,
+  });
+  const copilot = useMatch({
+    from: "/family/$householdId/copilot",
     shouldThrow: false,
   });
   const hash = useLocation({ select: (location) => location.hash });
@@ -106,6 +111,12 @@ function FamilyLayout() {
                 className="ui-icon"
               />
               Weekly meeting
+            </Link>
+          )}
+          {!copilot && (
+            <Link to="/family/$householdId/copilot" params={{ householdId }}>
+              <SparkleIcon aria-hidden="true" size={20} className="ui-icon" />
+              Meeting copilot
             </Link>
           )}
           {!settings && (

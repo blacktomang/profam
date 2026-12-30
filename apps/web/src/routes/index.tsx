@@ -33,11 +33,16 @@ function Home() {
             Review shared money, talk through weekly goals, and plan your
             family’s next steps.
           </p>
-          {configured && (
-            <Link className="button" to="/account">
-              Sign in
+          <div className="links">
+            {configured && (
+              <Link className="button" to="/account">
+                Sign in
+              </Link>
+            )}
+            <Link className="button secondary" to="/copilot">
+              Try AI Copilot (Demo)
             </Link>
-          )}
+          </div>
         </div>
       </section>
     );
