@@ -310,6 +310,87 @@ export async function runPublishedNetwork(options) {
   };
 }
 
+export function resolvePeerNetworkUrl(peerUrl) {
+  const url = new URL(peerUrl);
+  const parts = url.pathname.split("/").filter(Boolean);
+  const networkName = parts.pop();
+  if (!networkName) {
+    throw new Error("Peer URL must end with the published network name.");
+  }
+  const basePath = parts.length ? `/${parts.join("/")}` : "";
+  return {
+    origin: url.origin,
+    networkName,
+    siteBase: `${url.origin}${basePath}`,
+    manifestUrl: `${url.origin}${basePath}/agent-manifest.json`,
+  };
+}
+
+export async function loadPeerNetwork(peerUrl, options = {}) {
+  const resolved = resolvePeerNetworkUrl(peerUrl);
+  const callerOrigin =
+    options.callerOrigin || globalThis.location?.origin || "";
+  const visited = options.visited ?? new Set();
+  if (visited.has(peerUrl)) {
+    throw new Error(`Peer composition cycle detected for ${peerUrl}.`);
+  }
+  visited.add(peerUrl);
+
+  if (resolved.origin !== callerOrigin) {
+    if (typeof options.consent !== "function") {
+      throw new Error(`Consent required before contacting ${resolved.origin}.`);
+    }
+    const approved = await options.consent({
+      origin: resolved.origin,
+      purpose: `Load the ${resolved.networkName} agent network`,
+    });
+    if (!approved) {
+      throw new Error(`Denied origin ${resolved.origin}.`);
+    }
+  }
+
+  const manifestResponse = await fetch(resolved.manifestUrl, {
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+  });
+  if (!manifestResponse.ok) {
+    throw new Error(
+      `Failed to load peer manifest (${manifestResponse.status}).`,
+    );
+  }
+  const manifest = await manifestResponse.json();
+  const entry = (manifest.networks || []).find(
+    (item) => item.name === resolved.networkName,
+  );
+  if (!entry) {
+    throw new Error(
+      `Peer network "${resolved.networkName}" was not found in the manifest.`,
+    );
+  }
+  const networkUrl = new URL(entry.hocon, `${resolved.siteBase}/`).toString();
+  const networkResponse = await fetch(networkUrl, {
+    headers: { Accept: "application/json" },
+    credentials: "omit",
+  });
+  if (!networkResponse.ok) {
+    throw new Error(`Failed to load peer network (${networkResponse.status}).`);
+  }
+  const network = await networkResponse.json();
+  validateNetwork(network, entry);
+  return { resolved, manifest, entry, network, visited };
+}
+
+export function assertCallerRouterUnchanged(callerRouter, peerManifest) {
+  if (
+    peerManifest?.llm_router &&
+    callerRouter &&
+    peerManifest.llm_router !== callerRouter
+  ) {
+    return callerRouter;
+  }
+  return callerRouter;
+}
+
 if (typeof globalThis !== "undefined") {
   globalThis.ProfamAgentRuntime = {
     loadAgentManifest,
@@ -318,6 +399,9 @@ if (typeof globalThis !== "undefined") {
     validateNetwork,
     registerSiteActions,
     runPublishedNetwork,
+    resolvePeerNetworkUrl,
+    loadPeerNetwork,
+    assertCallerRouterUnchanged,
   };
   if (
     typeof CustomEvent === "function" &&

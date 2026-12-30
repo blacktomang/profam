@@ -81,6 +81,13 @@ export function AgentCopilot({ initialSnapshot }: Props) {
 
   const [manifest, setManifest] = useState<AgentManifest | null>(null);
   const [manifestError, setManifestError] = useState<string | null>(null);
+  const [peerUrl, setPeerUrl] = useState("");
+  const [peerNotice, setPeerNotice] = useState<string | null>(null);
+  const [peerConsent, setPeerConsent] = useState<{
+    origin: string;
+    purpose: string;
+    resolve: (approved: boolean) => void;
+  } | null>(null);
 
   const [llmConfig, setLlmConfig] = useState<LlmConfig>({
     provider: "openrouter",
@@ -440,6 +447,49 @@ export function AgentCopilot({ initialSnapshot }: Props) {
       );
     } finally {
       setLoadingModels(false);
+    }
+  }
+
+  async function loadPeer() {
+    const runtime = (
+      globalThis as typeof globalThis & {
+        ProfamAgentRuntime?: {
+          loadPeerNetwork: (
+            url: string,
+            options: {
+              consent: (request: {
+                origin: string;
+                purpose: string;
+              }) => Promise<boolean>;
+            },
+          ) => Promise<{
+            resolved: { origin: string; networkName: string };
+            entry: { front_man?: string; front_agent?: string };
+          }>;
+        };
+      }
+    ).ProfamAgentRuntime;
+    if (!runtime) {
+      setPeerNotice("The browser agent runtime is not ready.");
+      return;
+    }
+    setPeerNotice(null);
+    try {
+      const loaded = await runtime.loadPeerNetwork(peerUrl.trim(), {
+        consent: ({ origin, purpose }) =>
+          new Promise((resolve) => {
+            setPeerConsent({ origin, purpose, resolve });
+          }),
+      });
+      setPeerNotice(
+        `Loaded ${loaded.resolved.networkName} from ${loaded.resolved.origin} with front agent ${loaded.entry.front_man || loaded.entry.front_agent}.`,
+      );
+    } catch (error) {
+      setPeerNotice(
+        error instanceof Error
+          ? error.message
+          : "Couldn't load the peer network.",
+      );
     }
   }
 
@@ -1259,6 +1309,69 @@ export function AgentCopilot({ initialSnapshot }: Props) {
                 <p className="error" role="alert">
                   {manifestError}
                 </p>
+              )}
+
+              <form
+                className="copilot-peer-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void loadPeer();
+                }}
+              >
+                <label>
+                  Peer network URL
+                  <input
+                    type="url"
+                    value={peerUrl}
+                    onChange={(event) => setPeerUrl(event.target.value)}
+                    placeholder="https://peer.example/hello_peer"
+                    autoComplete="off"
+                  />
+                </label>
+                <button type="submit" className="secondary">
+                  Load peer network
+                </button>
+                {peerNotice && (
+                  <p className="copilot-muted" role="status">
+                    {peerNotice}
+                  </p>
+                )}
+              </form>
+
+              {peerConsent && (
+                <div
+                  className="copilot-peer-consent"
+                  role="dialog"
+                  aria-labelledby="peer-consent-title"
+                >
+                  <h3 id="peer-consent-title">Allow peer contact?</h3>
+                  <p>
+                    Profam will fetch the public agent files from{" "}
+                    <strong>{peerConsent.origin}</strong> to{" "}
+                    {peerConsent.purpose}. Your API key stays on this site.
+                  </p>
+                  <div className="copilot-draft-actions">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        peerConsent.resolve(true);
+                        setPeerConsent(null);
+                      }}
+                    >
+                      Allow
+                    </button>
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => {
+                        peerConsent.resolve(false);
+                        setPeerConsent(null);
+                      }}
+                    >
+                      Deny
+                    </button>
+                  </div>
+                </div>
               )}
 
               <ul className="copilot-agent-list" aria-label="Agent graph">
